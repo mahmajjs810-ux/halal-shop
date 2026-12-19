@@ -864,7 +864,7 @@ const DEFAULT_PRODUCTS = [
 /* =========================================================
    ХРАНИЛИЩЕ (localStorage)
    ========================================================= */
-const KEYS = { products:'halal_products', cart:'halal_cart', orders:'halal_orders', auth:'halal_admin' };
+const KEYS = { products:'halal_products', edited:'halal_products_edited', cart:'halal_cart', orders:'halal_orders', auth:'halal_admin' };
 
 const store = {
   get(key, fallback) {
@@ -880,8 +880,37 @@ const store = {
   },
 };
 
-let products = store.get(KEYS.products, null);
-if (!Array.isArray(products)) { products = structuredClone(DEFAULT_PRODUCTS); store.set(KEYS.products, products); }
+/*
+  Откуда берётся каталог:
+  1) products.json рядом с index.html — опубликованный каталог, его видят ВСЕ посетители;
+  2) если в этом браузере в админке вносились изменения, ещё не опубликованные, — локальная копия
+     (её видит только этот браузер, пока вы не выгрузите products.json и не положите его на сайт);
+  3) если products.json нет (например, файл открыт с диска) — демо-каталог DEFAULT_PRODUCTS.
+*/
+const localProducts = store.get(KEYS.products, null);
+// Раньше каталог всегда копировался в localStorage. Считаем копию «изменённой», только если она
+// отличается от демо-каталога — так у обычных посетителей не останется устаревшей копии.
+if (Array.isArray(localProducts) && localStorage.getItem(KEYS.edited) === null)
+  localStorage.setItem(KEYS.edited, JSON.stringify(localProducts) !== JSON.stringify(DEFAULT_PRODUCTS) ? '1' : '0');
+const hasLocalEdits = () => localStorage.getItem(KEYS.edited) === '1' && Array.isArray(store.get(KEYS.products, null));
+let products = hasLocalEdits() ? localProducts : structuredClone(DEFAULT_PRODUCTS);
+
+/** Сохранить изменения каталога из админки (локально, до публикации) */
+function saveProducts() {
+  if (!store.set(KEYS.products, products)) return false;
+  localStorage.setItem(KEYS.edited, '1');
+  return true;
+}
+
+/** Загрузить опубликованный каталог products.json */
+async function loadPublished() {
+  try {
+    const r = await fetch('products.json', { cache: 'no-cache' });
+    if (!r.ok) return null;
+    const list = await r.json();
+    return Array.isArray(list) ? list : null;
+  } catch { return null; }
+}
 let cart = store.get(KEYS.cart, []);        // [{id, qty}]
 let orders = store.get(KEYS.orders, []);
 let activeFilter = 'all';
@@ -1341,7 +1370,7 @@ function saveProduct(form) {
   if (editingId) Object.assign(findProduct(editingId), data);
   else products.unshift({ id: uid(), ...data });
 
-  if (!store.set(KEYS.products, products)) { products = backup; return; } // не влезло в localStorage — откат
+  if (!saveProducts()) { products = backup; return; } // не влезло в localStorage — откат
   toast(editingId ? 'Товар обновлён' : 'Товар добавлен в каталог');
   editingId = null; draftImage = '';
   renderAdmin(); renderCatalog();
@@ -1385,6 +1414,16 @@ function renderAdminData() {
   const pct = Math.min(100, used / (5 * 1024 * 1024) * 100);
   $('#adminContent').innerHTML = `
     <div class="admin-grid">
+      <div class="panel" style="grid-column:1/-1;border-color:${hasLocalEdits() ? 'var(--gold)' : 'var(--line)'}">
+        <h3>Публикация каталога</h3>
+        <p class="note" style="margin-bottom:14px">${hasLocalEdits()
+          ? '⚠ В этом браузере есть изменения каталога, которые видите только вы. Чтобы их увидели покупатели на всех устройствах, скачайте <b>products.json</b> и загрузите его в репозиторий сайта на GitHub рядом с index.html (Add file → Upload files), заменив старый.'
+          : 'Сейчас показан опубликованный каталог — его видят все посетители.'}</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-gold btn-sm" data-act="export-catalog">Скачать products.json</button>
+          ${hasLocalEdits() ? '<button class="btn btn-outline btn-sm" data-act="revert">Отменить локальные изменения</button>' : ''}
+        </div>
+      </div>
       <div class="panel">
         <h3>Хранилище браузера</h3>
         <p class="note">Занято ≈ ${(used / 1024 / 1024).toFixed(2)} МБ из ~5 МБ</p>
@@ -1407,9 +1446,9 @@ function renderAdminData() {
     r.onload = () => {
       try {
         const data = JSON.parse(r.result);
-        if (!Array.isArray(data.products)) throw 0;
-        products = data.products; orders = Array.isArray(data.orders) ? data.orders : orders;
-        store.set(KEYS.products, products); store.set(KEYS.orders, orders);
+        if (!Array.isArray(data) && !Array.isArray(data.products)) throw 0;
+        products = Array.isArray(data) ? data : data.products; orders = Array.isArray(data.orders) ? data.orders : orders;
+        saveProducts(); store.set(KEYS.orders, orders);
         toast('Данные импортированы'); renderAdmin(); renderCatalog();
       } catch { toast('Неверный формат файла', true); }
     };
@@ -1458,7 +1497,7 @@ document.addEventListener('click', async e => {
     if (await ask(`Удалить «${p.name}» из каталога?`)) {
       products = products.filter(x => x.id !== ds.del);
       if (editingId === ds.del) { editingId = null; draftImage = ''; }
-      store.set(KEYS.products, products); saveCart(); toast('Товар удалён'); renderAdmin(); renderCatalog();
+      saveProducts(); saveCart(); toast('Товар удалён'); renderAdmin(); renderCatalog();
     }
     return;
   }
@@ -1478,9 +1517,21 @@ document.addEventListener('click', async e => {
       const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `halal-backup-${new Date().toISOString().slice(0, 10)}.json` });
       a.click(); URL.revokeObjectURL(a.href); break;
     }
+    case 'export-catalog': {
+      const blob = new Blob([JSON.stringify(products, null, 1)], { type: 'application/json' });
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'products.json' });
+      a.click(); URL.revokeObjectURL(a.href); break;
+    }
+    case 'revert':
+      if (await ask('Удалить изменения каталога в этом браузере и показать опубликованный каталог?')) {
+        localStorage.removeItem(KEYS.products); localStorage.setItem(KEYS.edited, '0');
+        products = (await loadPublished()) || structuredClone(DEFAULT_PRODUCTS);
+        saveCart(); toast('Показан опубликованный каталог'); renderAdmin(); renderCatalog();
+      }
+      break;
     case 'reset':
       if (await ask('Заменить каталог демо-товарами? Ваши товары будут удалены.')) {
-        products = structuredClone(DEFAULT_PRODUCTS); store.set(KEYS.products, products); saveCart();
+        products = structuredClone(DEFAULT_PRODUCTS); saveProducts(); saveCart();
         toast('Каталог сброшен'); renderAdmin(); renderCatalog();
       }
       break;
@@ -1541,7 +1592,7 @@ function observeReveal() { $$('.reveal:not(.visible)').forEach(el => io ? io.obs
 
 /* Синхронизация между вкладками (например, админка и сайт открыты одновременно) */
 window.addEventListener('storage', e => {
-  if (e.key === KEYS.products) { products = store.get(KEYS.products, []); renderCatalog(); }
+  if (e.key === KEYS.products && hasLocalEdits()) { products = store.get(KEYS.products, []); renderCatalog(); }
   if (e.key === KEYS.cart) { cart = store.get(KEYS.cart, []); updateCartCount(); }
   if (e.key === KEYS.orders) { orders = store.get(KEYS.orders, []); if (document.body.classList.contains('is-admin')) renderAdmin(); }
 });
@@ -1554,6 +1605,13 @@ renderCatalog();
 updateCartCount();
 observeReveal();
 route();
+// Подтягиваем опубликованный каталог (если в этом браузере нет неопубликованных правок)
+if (!hasLocalEdits()) loadPublished().then(list => {
+  if (!list || hasLocalEdits()) return;
+  products = list;
+  renderCatalog(); updateCartCount();
+  if (document.body.classList.contains('is-admin')) renderAdmin();
+});
 </script>
 </body>
 </html>
