@@ -1780,7 +1780,14 @@ updateCartCount();
 observeReveal();
 route();
 // Подтягиваем опубликованный каталог (если в этом браузере нет неопубликованных правок)
-if (!hasLocalEdits()) loadPublished().then(data => {
+loadPublished().then(data => {
+  // Если локальные правки уже опубликованы (site.json совпадает с ними) — снимаем пометку,
+  // чтобы дальше этот браузер показывал общий опубликованный сайт.
+  if (data && hasLocalEdits() &&
+      JSON.stringify(data.products) === JSON.stringify(products) &&
+      JSON.stringify({ ...DEFAULT_SETTINGS, ...data.settings }) === JSON.stringify(settings)) {
+    localStorage.removeItem(KEYS.products); localStorage.removeItem(KEYS.settings); localStorage.setItem(KEYS.edited, '0');
+  }
   if (!data || hasLocalEdits()) return;
   applyPublished(data);
   applyConfig(); renderCatalog(); updateCartCount();
