@@ -400,6 +400,11 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 @keyframes draw{to{stroke-dashoffset:0}}
 .modal-box h3{font-family:var(--serif);font-size:30px;margin-bottom:10px;position:relative}
 .modal-box p{color:#c9c3b6;position:relative}
+.order-details{position:relative;text-align:left;margin:0 0 20px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px}
+.order-details summary{cursor:pointer;color:var(--gold-light)}
+.order-details pre{white-space:pre-wrap;font-family:var(--sans);font-size:12px;color:#c9c3b6;margin-top:10px;max-height:200px;overflow:auto}
+.modal-actions{display:flex;flex-direction:column;gap:10px;position:relative}
+.modal-box .note{position:relative}
 .modal-box .order-no{font-family:var(--serif);color:var(--gold-light);font-size:22px;margin:14px 0 24px;position:relative}
 
 /* Уведомления */
@@ -695,9 +700,9 @@ body.is-admin .nav,body.is-admin #cartBtn,body.is-admin .burger{display:none}
         <span class="eyebrow">О нас</span>
         <h2 class="section-title">Традиции, которым <span class="gold-text">доверяют</span></h2>
         <div class="divider" style="margin-left:0"><svg><use href="#i-diamond"/></svg></div>
-        <p>Мы — семейный мясной бутик, где качество начинается задолго до прилавка. Работаем напрямую с фермерскими хозяйствами Кавказа и Поволжья, где животные растут на вольном выпасе и натуральных кормах.</p>
-        <p>Убой производится строго по канонам ислама с произнесением такбира, под контролем духовного управления. Мясо поступает к нам охлаждённым и попадает к вам в течение суток.</p>
-        <div class="about-quote">«Чистое — значит честное. Каждый кусок мы выбираем так, как выбрали бы для своей семьи».</div>
+        <p id="aboutP1">Мы — семейный мясной бутик, где качество начинается задолго до прилавка. Работаем напрямую с фермерскими хозяйствами Кавказа и Поволжья, где животные растут на вольном выпасе и натуральных кормах.</p>
+        <p id="aboutP2">Убой производится строго по канонам ислама с произнесением такбира, под контролем духовного управления. Мясо поступает к нам охлаждённым и попадает к вам в течение суток.</p>
+        <div class="about-quote" id="aboutQuote">«Чистое — значит честное. Каждый кусок мы выбираем так, как выбрали бы для своей семьи».</div>
       </div>
       <div class="features">
         <div class="feature reveal"><div class="feature-ic"><svg><use href="#i-shield"/></svg></div><h3>Сертификат Халяль</h3><p>Каждая партия сопровождается сертификатом и ветеринарными документами.</p></div>
@@ -773,10 +778,18 @@ body.is-admin .nav,body.is-admin #cartBtn,body.is-admin .burger{display:none}
 <div class="modal" id="successModal" role="dialog" aria-modal="true">
   <div class="modal-box">
     <div class="check"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></div>
-    <h3 class="gold-text">Заказ принят!</h3>
-    <p>Благодарим за доверие. Наш менеджер свяжется с вами в ближайшее время для подтверждения.</p>
+    <h3 class="gold-text">Почти готово!</h3>
+    <p>Мы открыли наш Telegram с текстом заказа. <b style="color:var(--gold-light)">Нажмите «Отправить»</b> в чате — и менеджер подтвердит заказ.</p>
     <div class="order-no" id="orderNo"></div>
-    <button class="btn btn-gold" id="successClose">Продолжить покупки</button>
+    <details class="order-details">
+      <summary>Текст заказа (уже скопирован)</summary>
+      <pre id="orderText"></pre>
+    </details>
+    <div class="modal-actions">
+      <a class="btn btn-gold" id="openTg" target="_blank" rel="noopener"><svg style="width:18px;height:18px"><use href="#i-tg"/></svg>Открыть Telegram</a>
+      <button class="btn btn-outline" id="successClose">Продолжить покупки</button>
+    </div>
+    <p class="note" style="margin-top:14px">Если в чате поле сообщения пустое — вставьте скопированный текст и отправьте.</p>
   </div>
 </div>
 
@@ -802,23 +815,34 @@ const CONFIG = {
   shopName: 'ХАЛЯЛЬ',
   // 🔐 Пароль админ-панели (поменяйте перед запуском!)
   adminPassword: 'halal2026',
-  phone: '+7 (999) 123-45-67',
-  address: 'г. Москва, ул. Примерная, д. 12',
-  telegram: 'https://t.me/halal_butik',
-  instagram: 'https://instagram.com/halal_butik',
-  hours: [
-    ['Пн — Пт', '09:00 — 21:00'],
-    ['Суббота', '09:00 — 22:00'],
-    ['Воскресенье', '10:00 — 20:00'],
-  ],
-  deliveryPrice: 300,      // стоимость доставки, ₽
-  freeDeliveryFrom: 5000,  // бесплатная доставка от суммы, ₽
   // Фото для Hero-секции (URL). Пусто — используется атмосферный градиент.
   heroImage: '',
   // Отправка заказов в Telegram (необязательно).
   // Создайте бота через @BotFather, узнайте chat_id (например, через @userinfobot).
   // ВНИМАНИЕ: токен виден в коде страницы — используйте отдельного бота только для заказов.
   telegramBot: { token: '', chatId: '' },
+};
+
+/*
+  Данные магазина по умолчанию. Их можно менять в админке → вкладка «Настройки»,
+  после чего опубликовать через вкладку «Данные» (файл site.json).
+*/
+const DEFAULT_SETTINGS = {
+  phone: '+7 (999) 123-45-67',
+  address: 'г. Москва, ул. Примерная, д. 12',
+  telegram: 'https://t.me/myasokhalyal',        // ссылка в подвале сайта
+  instagram: 'https://instagram.com/halal_butik',
+  orderTelegram: 'https://t.me/myasokhalyal',   // куда отправляются заказы
+  hours: [
+    ['Пн — Пт', '09:00 — 21:00'],
+    ['Суббота', '09:00 — 22:00'],
+    ['Воскресенье', '10:00 — 20:00'],
+  ],
+  about1: 'Мы — семейный мясной бутик, где качество начинается задолго до прилавка. Работаем напрямую с фермерскими хозяйствами Кавказа и Поволжья, где животные растут на вольном выпасе и натуральных кормах.',
+  about2: 'Убой производится строго по канонам ислама с произнесением такбира, под контролем духовного управления. Мясо поступает к нам охлаждённым и попадает к вам в течение суток.',
+  aboutQuote: '«Чистое — значит честное. Каждый кусок мы выбираем так, как выбрали бы для своей семьи».',
+  deliveryPrice: 300,      // стоимость доставки, ₽
+  freeDeliveryFrom: 5000,  // бесплатная доставка от суммы, ₽
 };
 
 /* Категории каталога */
@@ -864,7 +888,7 @@ const DEFAULT_PRODUCTS = [
 /* =========================================================
    ХРАНИЛИЩЕ (localStorage)
    ========================================================= */
-const KEYS = { products:'halal_products', edited:'halal_products_edited', cart:'halal_cart', orders:'halal_orders', auth:'halal_admin' };
+const KEYS = { products:'halal_products', settings:'halal_settings', edited:'halal_products_edited', cart:'halal_cart', orders:'halal_orders', auth:'halal_admin' };
 
 const store = {
   get(key, fallback) {
@@ -881,35 +905,54 @@ const store = {
 };
 
 /*
-  Откуда берётся каталог:
-  1) products.json рядом с index.html — опубликованный каталог, его видят ВСЕ посетители;
+  Откуда берутся товары и настройки магазина:
+  1) site.json рядом с index.html — опубликованные данные, их видят ВСЕ посетители
+     (старый формат products.json тоже поддерживается);
   2) если в этом браузере в админке вносились изменения, ещё не опубликованные, — локальная копия
-     (её видит только этот браузер, пока вы не выгрузите products.json и не положите его на сайт);
-  3) если products.json нет (например, файл открыт с диска) — демо-каталог DEFAULT_PRODUCTS.
+     (её видит только этот браузер, пока вы не выгрузите site.json и не положите его на сайт);
+  3) если файла нет (например, сайт открыт с диска) — DEFAULT_PRODUCTS и DEFAULT_SETTINGS.
 */
 const localProducts = store.get(KEYS.products, null);
 // Раньше каталог всегда копировался в localStorage. Считаем копию «изменённой», только если она
 // отличается от демо-каталога — так у обычных посетителей не останется устаревшей копии.
 if (Array.isArray(localProducts) && localStorage.getItem(KEYS.edited) === null)
   localStorage.setItem(KEYS.edited, JSON.stringify(localProducts) !== JSON.stringify(DEFAULT_PRODUCTS) ? '1' : '0');
-const hasLocalEdits = () => localStorage.getItem(KEYS.edited) === '1' && Array.isArray(store.get(KEYS.products, null));
-let products = hasLocalEdits() ? localProducts : structuredClone(DEFAULT_PRODUCTS);
+const hasLocalEdits = () => localStorage.getItem(KEYS.edited) === '1';
+let products = hasLocalEdits() && Array.isArray(localProducts) ? localProducts : structuredClone(DEFAULT_PRODUCTS);
+let settings = { ...structuredClone(DEFAULT_SETTINGS), ...(hasLocalEdits() ? store.get(KEYS.settings, {}) : {}) };
 
-/** Сохранить изменения каталога из админки (локально, до публикации) */
-function saveProducts() {
-  if (!store.set(KEYS.products, products)) return false;
+/** Сохранить настройки магазина из админки (локально, до публикации) */
+function saveSettings() {
+  if (!store.set(KEYS.settings, settings) || !store.set(KEYS.products, products)) return false;
   localStorage.setItem(KEYS.edited, '1');
   return true;
 }
 
-/** Загрузить опубликованный каталог products.json */
+/** Сохранить изменения каталога из админки (локально, до публикации) */
+function saveProducts() {
+  if (!store.set(KEYS.products, products) || !store.set(KEYS.settings, settings)) return false;
+  localStorage.setItem(KEYS.edited, '1');
+  return true;
+}
+
+/** Загрузить опубликованные данные: site.json ({settings, products}) или старый products.json */
 async function loadPublished() {
-  try {
-    const r = await fetch('products.json', { cache: 'no-cache' });
-    if (!r.ok) return null;
-    const list = await r.json();
-    return Array.isArray(list) ? list : null;
-  } catch { return null; }
+  for (const file of ['site.json', 'products.json']) {
+    try {
+      const r = await fetch(file, { cache: 'no-cache' });
+      if (!r.ok) continue;
+      const data = await r.json();
+      if (Array.isArray(data)) return { products: data, settings: {} };
+      if (data && Array.isArray(data.products)) return { products: data.products, settings: data.settings || {} };
+    } catch { /* пробуем следующий файл */ }
+  }
+  return null;
+}
+
+/** Применить опубликованные данные */
+function applyPublished(data) {
+  products = data.products;
+  settings = { ...structuredClone(DEFAULT_SETTINGS), ...data.settings };
 }
 let cart = store.get(KEYS.cart, []);        // [{id, qty}]
 let orders = store.get(KEYS.orders, []);
@@ -948,6 +991,9 @@ function ask(text) {
   });
 }
 
+/** Имя аккаунта из ссылки: https://t.me/name → name */
+const handleOf = url => String(url || '').replace(/[?#].*$/, '').split('/').filter(Boolean).pop()?.replace(/^@/, '') || '';
+
 /** Изображение товара: фото или фирменный placeholder категории */
 function mediaHTML(p) {
   if (p.image) return `<img src="${p.image}" alt="${esc(p.name)}" loading="lazy">`;
@@ -961,14 +1007,19 @@ function mediaHTML(p) {
    КОНТАКТЫ ИЗ CONFIG
    ========================================================= */
 function applyConfig() {
-  const tel = 'tel:' + CONFIG.phone.replace(/[^\d+]/g, '');
-  $('#phoneLink').textContent = CONFIG.phone; $('#phoneLink').href = tel; $('#phoneIcon').href = tel;
-  $('#addrText').textContent = CONFIG.address;
-  ['#tgLink', '#tgLink2'].forEach(s => $(s).href = CONFIG.telegram);
-  ['#igLink', '#igLink2'].forEach(s => $(s).href = CONFIG.instagram);
-  $('#tgLink2').textContent = '@' + CONFIG.telegram.split('/').pop();
-  $('#igLink2').textContent = '@' + CONFIG.instagram.split('/').filter(Boolean).pop();
-  $('#hoursList').innerHTML = CONFIG.hours.map(([d, t]) => `<li><span>${d}</span><span>${t}</span></li>`).join('');
+  const S = settings;
+  const tel = 'tel:' + S.phone.replace(/[^\d+]/g, '');
+  $('#phoneLink').textContent = S.phone; $('#phoneLink').href = tel; $('#phoneIcon').href = tel;
+  $('#addrText').textContent = S.address;
+  ['#tgLink', '#tgLink2'].forEach(s => $(s).href = S.telegram);
+  ['#igLink', '#igLink2'].forEach(s => $(s).href = S.instagram);
+  $('#tgLink2').textContent = '@' + handleOf(S.telegram);
+  $('#igLink2').textContent = '@' + handleOf(S.instagram);
+  $('#hoursList').innerHTML = S.hours.map(([d, t]) => `<li><span>${esc(d)}</span><span>${esc(t)}</span></li>`).join('');
+  $('#aboutP1').textContent = S.about1;
+  $('#aboutP2').textContent = S.about2;
+  $('#aboutQuote').textContent = S.aboutQuote;
+  $('#aboutQuote').style.display = S.aboutQuote ? '' : 'none';
   $('#copyright').textContent = `© ${new Date().getFullYear()} «${CONFIG.shopName}» — мясной бутик. Все права защищены.`;
   if (CONFIG.heroImage) {
     const bg = $('#heroBg');
@@ -1023,7 +1074,7 @@ function saveCart() {
 }
 function cartTotals() {
   const subtotal = cart.reduce((s, i) => s + (findProduct(i.id)?.price || 0) * i.qty, 0);
-  const delivery = subtotal === 0 || subtotal >= CONFIG.freeDeliveryFrom ? 0 : CONFIG.deliveryPrice;
+  const delivery = subtotal === 0 || subtotal >= settings.freeDeliveryFrom ? 0 : settings.deliveryPrice;
   return { subtotal, delivery, total: subtotal + delivery };
 }
 function updateCartCount(bump) {
@@ -1056,7 +1107,7 @@ function renderCart() {
     foot.innerHTML = ''; return;
   }
   const { subtotal, delivery, total } = cartTotals();
-  const left = CONFIG.freeDeliveryFrom - subtotal;
+  const left = settings.freeDeliveryFrom - subtotal;
   // Сохраняем введённые в форму данные при перерисовке
   const saved = {}; $$('#orderForm [name]').forEach(f => saved[f.name] = f.value);
 
@@ -1148,10 +1199,38 @@ function validateOrder(form) {
   return ok;
 }
 
-async function checkout() {
+/** Текст заказа для Telegram */
+function orderText(o) {
+  return [
+    `🛒 Заказ №${o.id}`,
+    '',
+    `👤 Имя: ${o.customer.name}`,
+    `📞 Телефон: ${o.customer.phone}`,
+    `📍 Адрес: ${o.customer.address}`,
+    o.customer.comment ? `💬 Комментарий: ${o.customer.comment}` : null,
+    '',
+    'Состав заказа:',
+    ...o.items.map(i => `• ${i.name} — ${i.qty} × ${i.price} ₽/${i.unit} = ${i.qty * i.price} ₽`),
+    '',
+    `Товары: ${o.subtotal} ₽`,
+    `Доставка: ${o.delivery ? o.delivery + ' ₽' : 'бесплатно'}`,
+    `💰 Итого: ${o.total} ₽`,
+  ].filter(l => l !== null).join('\n');
+}
+
+/** Ссылка на чат магазина в Telegram с готовым текстом заказа */
+function telegramOrderUrl(text) {
+  const user = handleOf(settings.orderTelegram);
+  return user ? `https://t.me/${user}?text=${encodeURIComponent(text)}` : '';
+}
+
+/*
+  Оформление заказа. Функция синхронная до открытия Telegram: браузеры разрешают
+  открыть новое окно и записать в буфер обмена только прямо в ответ на нажатие кнопки.
+*/
+function checkout() {
   const form = $('#orderForm');
   if (!validateOrder(form)) { toast('Заполните обязательные поля', true); return; }
-  const btn = $('#checkoutBtn'); btn.disabled = true; btn.textContent = 'Отправляем…';
 
   const { subtotal, delivery, total } = cartTotals();
   const order = {
@@ -1167,26 +1246,31 @@ async function checkout() {
     items: cart.map(i => { const p = findProduct(i.id); return { id: p.id, name: p.name, price: p.price, unit: p.unit, qty: i.qty }; }),
     subtotal, delivery, total,
   };
+  const text = orderText(order);
+  const url = telegramOrderUrl(text);
+
+  // 1) Копируем текст заказа (запасной вариант, если Telegram не подставит его сам)
+  try { navigator.clipboard?.writeText(text).catch(() => {}); } catch {}
+  // 2) Открываем чат магазина в Telegram с готовым сообщением
+  if (url) { try { window.open(url, '_blank', 'noopener'); } catch {} }
+
   orders.unshift(order);
   store.set(KEYS.orders, orders);
-  await sendToTelegram(order);
+  sendToTelegram(order, text); // если настроен бот — дополнительно отправит заказ автоматически
 
   cart = []; saveCart(); closeCart();
+  $$('#orderForm [name]').forEach(f => f.value = '');
   $('#orderNo').textContent = `Заказ № ${order.id} · ${rub(total)}`;
+  $('#orderText').textContent = text;
+  const tg = $('#openTg');
+  tg.href = url; tg.style.display = url ? '' : 'none';
   $('#successModal').classList.add('open');
 }
 
 /** Отправка заказа в Telegram-бот (если настроен в CONFIG) */
-async function sendToTelegram(o) {
+async function sendToTelegram(o, text) {
   const { token, chatId } = CONFIG.telegramBot;
   if (!token || !chatId) return;
-  const text = [
-    `🛒 Новый заказ №${o.id}`,
-    `👤 ${o.customer.name}`, `📞 ${o.customer.phone}`, `📍 ${o.customer.address}`,
-    o.customer.comment ? `💬 ${o.customer.comment}` : '',
-    '', ...o.items.map(i => `• ${i.name} — ${i.qty} × ${i.price} ₽`),
-    '', `Доставка: ${o.delivery ? o.delivery + ' ₽' : 'бесплатно'}`, `💰 Итого: ${o.total} ₽`,
-  ].filter(l => l !== null).join('\n');
   try {
     await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1235,10 +1319,11 @@ function renderAdmin() {
     <div class="tabs">
       <button class="tab ${adminTab === 'products' ? 'active' : ''}" data-tab="products">Товары · ${products.length}</button>
       <button class="tab ${adminTab === 'orders' ? 'active' : ''}" data-tab="orders">Заказы${newCount ? `<span class="pill">${newCount}</span>` : ` · ${orders.length}`}</button>
-      <button class="tab ${adminTab === 'data' ? 'active' : ''}" data-tab="data">Данные</button>
+      <button class="tab ${adminTab === 'settings' ? 'active' : ''}" data-tab="settings">Настройки</button>
+      <button class="tab ${adminTab === 'data' ? 'active' : ''}" data-tab="data">Публикация${hasLocalEdits() ? '<span class="pill">!</span>' : ''}</button>
     </div>
     <div id="adminContent"></div>`;
-  ({ products: renderAdminProducts, orders: renderAdminOrders, data: renderAdminData })[adminTab]();
+  ({ products: renderAdminProducts, orders: renderAdminOrders, settings: renderAdminSettings, data: renderAdminData })[adminTab]();
 }
 
 /* --- Товары: форма + список --- */
@@ -1407,6 +1492,83 @@ function renderAdminOrders() {
     </div>`).join('');
 }
 
+/* --- Настройки магазина: контакты, ссылки, часы, «О нас», доставка --- */
+function renderAdminSettings() {
+  const S = settings;
+  const f = (id, label, value, attrs = '') => `<div class="field"><label for="s-${id}">${label}</label>
+    <input class="input" id="s-${id}" name="${id}" value="${esc(value)}" ${attrs}></div>`;
+  const t = (id, label, value, rows = 3) => `<div class="field"><label for="s-${id}">${label}</label>
+    <textarea class="input" id="s-${id}" name="${id}" rows="${rows}">${esc(value)}</textarea></div>`;
+  $('#adminContent').innerHTML = `
+    <form id="settingsForm" novalidate>
+      ${publishBanner()}
+      <div class="admin-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))">
+        <div class="panel">
+          <h3>Контакты</h3>
+          ${f('phone', 'Телефон', S.phone, 'type="tel" placeholder="+7 (999) 123-45-67"')}
+          ${f('address', 'Адрес магазина', S.address)}
+          ${t('hours', 'Часы работы — каждая строка «День: время»', S.hours.map(([d, tm]) => `${d}: ${tm}`).join('\n'), 4)}
+        </div>
+        <div class="panel">
+          <h3>Ссылки</h3>
+          ${f('telegram', 'Telegram (ссылка в подвале)', S.telegram, 'placeholder="https://t.me/..."')}
+          ${f('instagram', 'Instagram', S.instagram, 'placeholder="https://instagram.com/..."')}
+          ${f('orderTelegram', 'Telegram для заказов', S.orderTelegram, 'placeholder="https://t.me/..."')}
+          <p class="note">После оформления заказа покупатель попадает в этот чат Telegram с готовым сообщением: состав корзины, имя, телефон и адрес. Укажите личный аккаунт (не канал) — в канал написать нельзя.</p>
+        </div>
+        <div class="panel">
+          <h3>О нас</h3>
+          ${t('about1', 'Первый абзац', S.about1, 4)}
+          ${t('about2', 'Второй абзац', S.about2, 4)}
+          ${t('aboutQuote', 'Цитата (можно оставить пустой)', S.aboutQuote, 2)}
+        </div>
+        <div class="panel">
+          <h3>Доставка</h3>
+          <div class="row-2">
+            ${f('deliveryPrice', 'Стоимость, ₽', S.deliveryPrice, 'type="number" min="0" inputmode="numeric"')}
+            ${f('freeDeliveryFrom', 'Бесплатно от, ₽', S.freeDeliveryFrom, 'type="number" min="0" inputmode="numeric"')}
+          </div>
+          <p class="note">Поставьте 0 в «Стоимость», чтобы доставка всегда была бесплатной.</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px">
+        <button class="btn btn-gold" type="submit">Сохранить настройки</button>
+      </div>
+    </form>`;
+}
+
+function saveSettingsForm(form) {
+  const v = n => form.elements[n].value.trim();
+  const url = (n, host) => { let x = v(n); if (x && !/^https?:\/\//i.test(x)) x = `https://${host}/` + x.replace(/^@/, ''); return x; };
+  const num = (n, d) => { const x = Number(v(n)); return Number.isFinite(x) && x >= 0 ? Math.round(x) : d; };
+  settings = {
+    ...settings,
+    phone: v('phone') || settings.phone,
+    address: v('address'),
+    hours: v('hours').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+      const i = l.indexOf(':'); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : [l, ''];
+    }),
+    telegram: url('telegram', 't.me'),
+    instagram: url('instagram', 'instagram.com'),
+    orderTelegram: url('orderTelegram', 't.me'),
+    about1: v('about1'), about2: v('about2'), aboutQuote: v('aboutQuote'),
+    deliveryPrice: num('deliveryPrice', settings.deliveryPrice),
+    freeDeliveryFrom: num('freeDeliveryFrom', settings.freeDeliveryFrom),
+  };
+  if (!saveSettings()) return;
+  applyConfig();
+  toast('Настройки сохранены. Опубликуйте их во вкладке «Публикация»');
+  renderAdmin();
+}
+
+/** Плашка о неопубликованных изменениях */
+function publishBanner() {
+  if (!hasLocalEdits()) return '';
+  return `<div class="panel" style="border-color:var(--gold);margin-bottom:20px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <p class="note" style="margin:0;flex:1;min-width:220px">⚠ Есть изменения, которые видите только вы. Чтобы их увидели все покупатели, опубликуйте их.</p>
+    <button type="button" class="btn btn-outline btn-sm" data-tab="data">Как опубликовать</button></div>`;
+}
+
 /* --- Данные: экспорт/импорт/сброс --- */
 function renderAdminData() {
   let used = 0;
@@ -1415,12 +1577,18 @@ function renderAdminData() {
   $('#adminContent').innerHTML = `
     <div class="admin-grid">
       <div class="panel" style="grid-column:1/-1;border-color:${hasLocalEdits() ? 'var(--gold)' : 'var(--line)'}">
-        <h3>Публикация каталога</h3>
-        <p class="note" style="margin-bottom:14px">${hasLocalEdits()
-          ? '⚠ В этом браузере есть изменения каталога, которые видите только вы. Чтобы их увидели покупатели на всех устройствах, скачайте <b>products.json</b> и загрузите его в репозиторий сайта на GitHub рядом с index.html (Add file → Upload files), заменив старый.'
-          : 'Сейчас показан опубликованный каталог — его видят все посетители.'}</p>
+        <h3>Публикация товаров и настроек</h3>
+        ${hasLocalEdits()
+          ? `<p class="note" style="margin-bottom:14px">⚠ В этом браузере есть изменения товаров или настроек, которые видите только вы. Чтобы их увидели покупатели на всех устройствах:</p>
+             <ol class="note" style="margin:0 0 16px 18px;line-height:1.9">
+               <li>Нажмите «Скачать site.json» — файл сохранится в «Загрузки» этого компьютера.</li>
+               <li>Откройте репозиторий сайта на GitHub → <b>Add file → Upload files</b>.</li>
+               <li>Перетащите туда <b>site.json</b> (текстовый файл, не фото) и нажмите <b>Commit changes</b>.</li>
+               <li>Через 1–2 минуты изменения появятся у всех.</li>
+             </ol>`
+          : '<p class="note" style="margin-bottom:14px">Сейчас показаны опубликованные данные — их видят все посетители.</p>'}
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn btn-gold btn-sm" data-act="export-catalog">Скачать products.json</button>
+          <button class="btn btn-gold btn-sm" data-act="export-catalog">Скачать site.json</button>
           ${hasLocalEdits() ? '<button class="btn btn-outline btn-sm" data-act="revert">Отменить локальные изменения</button>' : ''}
         </div>
       </div>
@@ -1448,6 +1616,7 @@ function renderAdminData() {
         const data = JSON.parse(r.result);
         if (!Array.isArray(data) && !Array.isArray(data.products)) throw 0;
         products = Array.isArray(data) ? data : data.products; orders = Array.isArray(data.orders) ? data.orders : orders;
+        if (data.settings) { settings = { ...settings, ...data.settings }; applyConfig(); }
         saveProducts(); store.set(KEYS.orders, orders);
         toast('Данные импортированы'); renderAdmin(); renderCatalog();
       } catch { toast('Неверный формат файла', true); }
@@ -1464,6 +1633,7 @@ function route() {
   const was = document.body.classList.contains('is-admin');
   document.body.classList.toggle('is-admin', admin);
   $('#toSiteBtn').style.display = admin ? '' : 'none';
+  $('#successModal').classList.remove('open');
   if (admin) { closeCart(); renderAdmin(); window.scrollTo(0, 0); }
   else if (was) { renderCatalog(); requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView()); }
 }
@@ -1513,20 +1683,20 @@ document.addEventListener('click', async e => {
     case 'remove-photo': { const s = readProductForm(); draftImage = ''; renderAdminProducts(); fillProductForm(s); break; }
     case 'change-photo': $('#fileInput').click(); break;
     case 'export': {
-      const blob = new Blob([JSON.stringify({ products, orders }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ settings, products, orders }, null, 2)], { type: 'application/json' });
       const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `halal-backup-${new Date().toISOString().slice(0, 10)}.json` });
       a.click(); URL.revokeObjectURL(a.href); break;
     }
     case 'export-catalog': {
-      const blob = new Blob([JSON.stringify(products, null, 1)], { type: 'application/json' });
-      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'products.json' });
+      const blob = new Blob([JSON.stringify({ settings, products }, null, 1)], { type: 'application/json' });
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'site.json' });
       a.click(); URL.revokeObjectURL(a.href); break;
     }
     case 'revert':
-      if (await ask('Удалить изменения каталога в этом браузере и показать опубликованный каталог?')) {
-        localStorage.removeItem(KEYS.products); localStorage.setItem(KEYS.edited, '0');
-        products = (await loadPublished()) || structuredClone(DEFAULT_PRODUCTS);
-        saveCart(); toast('Показан опубликованный каталог'); renderAdmin(); renderCatalog();
+      if (await ask('Удалить неопубликованные изменения в этом браузере и показать опубликованные данные?')) {
+        localStorage.removeItem(KEYS.products); localStorage.removeItem(KEYS.settings); localStorage.setItem(KEYS.edited, '0');
+        applyPublished((await loadPublished()) || { products: structuredClone(DEFAULT_PRODUCTS), settings: {} });
+        saveCart(); applyConfig(); toast('Показаны опубликованные данные'); renderAdmin(); renderCatalog();
       }
       break;
     case 'reset':
@@ -1546,10 +1716,11 @@ document.addEventListener('submit', e => {
     else { pwd.closest('.field').classList.add('error'); pwd.select(); }
   }
   if (e.target.id === 'productForm') saveProduct(e.target);
+  if (e.target.id === 'settingsForm') saveSettingsForm(e.target);
 });
 
 document.addEventListener('input', e => {
-  if (e.target.name === 'phone') e.target.value = formatPhone(e.target.value);
+  if (e.target.name === 'phone' && e.target.closest('#orderForm')) e.target.value = formatPhone(e.target.value);
   e.target.closest('.field.error')?.classList.remove('error');
 });
 document.addEventListener('change', e => {
@@ -1592,7 +1763,7 @@ function observeReveal() { $$('.reveal:not(.visible)').forEach(el => io ? io.obs
 
 /* Синхронизация между вкладками (например, админка и сайт открыты одновременно) */
 window.addEventListener('storage', e => {
-  if (e.key === KEYS.products && hasLocalEdits()) { products = store.get(KEYS.products, []); renderCatalog(); }
+  if ((e.key === KEYS.products || e.key === KEYS.settings) && hasLocalEdits()) { products = store.get(KEYS.products, products); settings = { ...settings, ...store.get(KEYS.settings, {}) }; applyConfig(); renderCatalog(); }
   if (e.key === KEYS.cart) { cart = store.get(KEYS.cart, []); updateCartCount(); }
   if (e.key === KEYS.orders) { orders = store.get(KEYS.orders, []); if (document.body.classList.contains('is-admin')) renderAdmin(); }
 });
@@ -1606,10 +1777,10 @@ updateCartCount();
 observeReveal();
 route();
 // Подтягиваем опубликованный каталог (если в этом браузере нет неопубликованных правок)
-if (!hasLocalEdits()) loadPublished().then(list => {
-  if (!list || hasLocalEdits()) return;
-  products = list;
-  renderCatalog(); updateCartCount();
+if (!hasLocalEdits()) loadPublished().then(data => {
+  if (!data || hasLocalEdits()) return;
+  applyPublished(data);
+  applyConfig(); renderCatalog(); updateCartCount();
   if (document.body.classList.contains('is-admin')) renderAdmin();
 });
 </script>
