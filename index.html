@@ -438,7 +438,7 @@ body.is-admin .nav,body.is-admin #cartBtn,body.is-admin .burger{display:none}
 .login-box .field{text-align:left}
 .admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
 .admin-top h2{font-family:var(--serif);font-size:34px}
-.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:28px;overflow-x:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 8px;border-bottom:1px solid var(--line);margin-bottom:28px}
 .tab{padding:14px 20px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .3s;white-space:nowrap}
 .tab.active{color:var(--gold-light);border-bottom-color:var(--gold)}
 .tab .pill{display:inline-block;margin-left:6px;background:var(--gold);color:#000;border-radius:10px;padding:0 7px;font-size:10px;font-weight:700}
@@ -536,6 +536,9 @@ body.is-admin .nav,body.is-admin #cartBtn,body.is-admin .burger{display:none}
   .prod-row .thumb{width:54px;height:54px}
   .row-actions{grid-column:1/-1;justify-content:flex-end}
   .panel{padding:18px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:0;gap:8px}
+  .tab{border:1px solid var(--line);border-radius:10px;margin:0;padding:12px 8px;text-align:center}
+  .tab.active{border-color:var(--gold);background:rgba(212,175,55,.08)}
 }
 @media (min-width:601px) and (max-width:900px){
   .grid{grid-template-columns:repeat(2,1fr)}
