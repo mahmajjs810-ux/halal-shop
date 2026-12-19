@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ХАЛЯЛЬ — Премиальный мясной бутик</title>
+<meta name="claude:search" content="Сайт премиального мясного халяль-магазина в тёмном стиле с золотыми акцентами и восточным орнаментом. Каталог говядины, баранины, курицы и молочной продукции с фильтрами, корзина с оформлением заказа и админ-панель для управления товарами, фото и заказами. Интернет-магазин, мясной бутик, лендинг.">
+<meta name="description" content="Премиальное мясо ХАЛЯЛЬ: говядина, баранина, домашняя курица и фермерская молочная продукция. Доставка по городу.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:wght@600;700;800&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   1. ПЕРЕМЕННЫЕ И БАЗА
+   ========================================================= */
+:root{
+  --bg:#0a0a0a;
+  --bg-2:#111111;
+  --bg-3:#1a1a1a;
+  --card:#141414;
+  --gold:#d4af37;
+  --gold-light:#f5d76e;
+  --gold-dark:#9a7520;
+  --gold-grad:linear-gradient(135deg,#8c6a1a 0%,#d4af37 25%,#f5d76e 50%,#d4af37 75%,#8c6a1a 100%);
+  --line:rgba(212,175,55,.22);
+  --line-strong:rgba(212,175,55,.5);
+  --text:#f4f1ea;
+  --muted:#a39e93;
+  --danger:#e06a5a;
+  --success:#7bc48b;
+  --radius:14px;
+  --shadow:0 20px 50px rgba(0,0,0,.55);
+  --glow:0 0 24px rgba(212,175,55,.35);
+  --serif:'Playfair Display','Cormorant Garamond',Georgia,serif;
+  --serif-2:'Cormorant Garamond','Playfair Display',Georgia,serif;
+  --sans:'Montserrat','Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  /* Лёгкий восточный орнамент (восьмиконечная звезда) */
+  --ornament:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='.07' stroke-width='1'%3E%3Cpath d='M60 20l11.7 28.3L100 60 71.7 71.7 60 100 48.3 71.7 20 60l28.3-11.7z'/%3E%3Cpath d='M31.7 31.7h56.6v56.6H31.7z' transform='rotate(0 60 60)'/%3E%3Ccircle cx='60' cy='60' r='9'/%3E%3Cpath d='M0 0l20 20M120 0l-20 20M0 120l20-20M120 120l-20-20'/%3E%3C/g%3E%3C/svg%3E");
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans);background:var(--bg);color:var(--text);
+  line-height:1.6;font-size:15px;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body.no-scroll{overflow:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:16px}
+::selection{background:var(--gold);color:#000}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#0d0d0d}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold-dark),var(--gold));border-radius:8px}
+
+.container{width:100%;max-width:1240px;margin:0 auto;padding:0 20px}
+.gold-text{
+  background:var(--gold-grad);background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shine 6s linear infinite;
+}
+@keyframes shine{to{background-position:200% center}}
+
+/* Золотой разделитель с ромбом посередине */
+.divider{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px auto;max-width:320px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.divider svg{width:18px;height:18px;flex:none}
+
+.eyebrow{
+  font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);
+  font-weight:600;display:inline-block
+}
+.section{padding:100px 0;position:relative}
+.section-head{text-align:center;margin-bottom:48px}
+.section-title{font-family:var(--serif);font-size:clamp(30px,5vw,48px);font-weight:700;line-height:1.15;margin-top:10px}
+.section-sub{color:var(--muted);max-width:560px;margin:0 auto;font-size:15px}
+
+/* =========================================================
+   2. КНОПКИ
+   ========================================================= */
+.btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:15px 32px;border-radius:50px;font-weight:600;font-size:13px;
+  letter-spacing:.14em;text-transform:uppercase;transition:all .35s var(--ease);
+  overflow:hidden;white-space:nowrap;
+}
+.btn-gold{background:var(--gold-grad);background-size:200% auto;color:#1a1305;box-shadow:0 6px 20px rgba(212,175,55,.25)}
+.btn-gold:hover{background-position:right center;box-shadow:0 0 0 1px rgba(245,215,110,.5),0 0 34px rgba(212,175,55,.55);transform:translateY(-2px)}
+.btn-gold::after{ /* пробегающий блик */
+  content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:skewX(-20deg);transition:left .7s var(--ease);
+}
+.btn-gold:hover::after{left:140%}
+.btn-outline{border:1px solid var(--line-strong);color:var(--gold-light)}
+.btn-outline:hover{border-color:var(--gold);box-shadow:var(--glow);background:rgba(212,175,55,.06)}
+.btn-sm{padding:10px 18px;font-size:11px}
+.btn-block{width:100%}
+.btn:disabled{opacity:.5;pointer-events:none}
+.btn-danger{border:1px solid rgba(224,106,90,.45);color:var(--danger)}
+.btn-danger:hover{background:rgba(224,106,90,.1)}
+
+/* =========================================================
+   3. ШАПКА
+   ========================================================= */
+.header{
+  position:fixed;inset:0 0 auto 0;z-index:50;transition:all .4s var(--ease);
+  padding:18px 0;border-bottom:1px solid transparent;
+}
+.header.scrolled{
+  background:rgba(10,10,10,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding:10px 0;border-bottom-color:var(--line);
+}
+.header .container{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:46px;height:46px;flex:none;filter:drop-shadow(0 0 8px rgba(212,175,55,.35));transition:transform 1s var(--ease)}
+.logo:hover .logo-mark{transform:rotate(45deg)}
+.logo-text{display:flex;flex-direction:column;line-height:1}
+.logo-title{font-family:var(--serif);font-size:24px;font-weight:800;letter-spacing:.14em}
+.logo-sub{font-size:9px;letter-spacing:.42em;color:var(--muted);text-transform:uppercase;margin-top:5px}
+.nav{display:flex;gap:36px}
+.nav a{
+  font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;
+  color:#d9d4c8;position:relative;padding:6px 0;transition:color .3s;
+}
+.nav a::after{
+  content:"";position:absolute;left:50%;bottom:0;width:0;height:1px;background:var(--gold);
+  transition:all .35s var(--ease);transform:translateX(-50%);box-shadow:0 0 6px var(--gold)
+}
+.nav a:hover,.nav a.active{color:var(--gold-light)}
+.nav a:hover::after,.nav a.active::after{width:100%}
+.header-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  width:46px;height:46px;border-radius:50%;display:grid;place-items:center;position:relative;
+  border:1px solid var(--line);transition:all .3s var(--ease);
+}
+.icon-btn:hover{border-color:var(--gold);box-shadow:var(--glow);color:var(--gold-light)}
+.icon-btn svg{width:20px;height:20px}
+.cart-count{
+  position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;
+  background:var(--gold-grad);color:#1a1305;font-size:11px;font-weight:700;display:grid;place-items:center;
+  box-shadow:0 0 10px rgba(212,175,55,.6);transform:scale(0);transition:transform .3s var(--ease);
+}
+.cart-count.show{transform:scale(1)}
+.cart-count.bump{animation:bump .45s var(--ease)}
+@keyframes bump{50%{transform:scale(1.4)}}
+.burger{display:none}
+
+/* Мобильное меню */
+.mobile-nav{
+  position:fixed;inset:0;z-index:60;background:rgba(8,8,8,.97);backdrop-filter:blur(10px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  opacity:0;pointer-events:none;transition:opacity .4s var(--ease);
+  background-image:var(--ornament);
+}
+.mobile-nav.open{opacity:1;pointer-events:auto}
+.mobile-nav a{font-family:var(--serif);font-size:30px;letter-spacing:.06em;transition:color .3s}
+.mobile-nav a:hover{color:var(--gold-light)}
+.mobile-nav .close-x{position:absolute;top:20px;right:20px}
+
+/* =========================================================
+   4. HERO
+   ========================================================= */
+.hero{
+  min-height:100vh;min-height:100svh;display:flex;align-items:center;position:relative;overflow:hidden;
+  padding:130px 0 90px;isolation:isolate;
+}
+.hero-bg{
+  position:absolute;inset:0;z-index:-2;
+  background:
+    radial-gradient(ellipse at 70% 40%,rgba(120,30,20,.35),transparent 55%),
+    radial-gradient(ellipse at 20% 80%,rgba(212,175,55,.10),transparent 50%),
+    radial-gradient(ellipse at 50% 0%,rgba(60,20,10,.6),transparent 60%),
+    #0a0a0a;
+  background-size:cover;background-position:center;
+}
+.hero-bg.has-image::after{ /* затемнение поверх фотографии */
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(10,10,10,.95) 0%,rgba(10,10,10,.7) 50%,rgba(10,10,10,.5) 100%),linear-gradient(0deg,#0a0a0a 0%,transparent 40%);
+}
+.hero-pattern{position:absolute;inset:0;z-index:-1;background-image:var(--ornament);opacity:.8;
+  mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%)}
+.hero .container{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border:1px solid var(--line);border-radius:40px;
+  font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-light);background:rgba(212,175,55,.05)
+}
+.hero-badge .arabic{font-family:serif;font-size:16px;letter-spacing:0;color:var(--gold)}
+.hero h1{
+  font-family:var(--serif);font-size:clamp(42px,7.5vw,92px);line-height:1.02;font-weight:800;margin:26px 0 22px;
+  letter-spacing:-.01em
+}
+.hero h1 .line2{display:block;font-family:var(--serif-2);font-style:italic;font-weight:600;font-size:.78em;color:var(--text)}
+.hero p.lead{font-size:clamp(15px,1.6vw,18px);color:#cfc9bc;max-width:520px;font-weight:300}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+.hero-stats{display:flex;gap:38px;margin-top:54px;padding-top:28px;border-top:1px solid var(--line);flex-wrap:wrap}
+.hero-stats strong{display:block;font-family:var(--serif);font-size:30px;font-weight:700}
+.hero-stats span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
+/* Декоративная эмблема справа */
+.hero-emblem{position:relative;aspect-ratio:1;max-width:460px;width:100%;margin-left:auto}
+.hero-emblem .ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--line)}
+.hero-emblem .ring.r2{inset:9%;border-style:dashed;border-color:rgba(212,175,55,.18);animation:spin 80s linear infinite}
+.hero-emblem .ring.r3{inset:18%;border-color:rgba(212,175,55,.35);box-shadow:inset 0 0 60px rgba(212,175,55,.08),0 0 80px rgba(212,175,55,.08)}
+.hero-emblem .star{position:absolute;inset:0;animation:spin 120s linear infinite reverse}
+.hero-emblem .center{
+  position:absolute;inset:27%;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle,#1f1a0e 0%,#0c0b08 70%);border:1px solid var(--line-strong);
+  box-shadow:0 0 60px rgba(212,175,55,.18)
+}
+.hero-emblem .center .ar{font-family:serif;font-size:clamp(40px,6vw,64px);line-height:1}
+.hero-emblem .center small{display:block;font-size:10px;letter-spacing:.4em;color:var(--muted);margin-top:8px;text-transform:uppercase}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:10px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.scroll-hint i{width:1px;height:40px;background:linear-gradient(var(--gold),transparent);animation:drip 2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* Бегущая строка преимуществ */
+.marquee{border-block:1px solid var(--line);background:var(--bg-2);overflow:hidden;padding:18px 0}
+.marquee-track{display:flex;gap:60px;width:max-content;animation:marquee 40s linear infinite}
+.marquee span{font-family:var(--serif-2);font-size:22px;font-style:italic;color:#cfc9bc;display:flex;align-items:center;gap:60px;white-space:nowrap}
+.marquee span::after{content:"✦";color:var(--gold);font-style:normal;font-size:14px}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* =========================================================
+   5. КАТАЛОГ
+   ========================================================= */
+.catalog{background:linear-gradient(180deg,var(--bg) 0%,var(--bg-2) 100%)}
+.filters{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:46px}
+.filter{
+  padding:11px 22px;border-radius:40px;border:1px solid var(--line);font-size:12px;letter-spacing:.14em;
+  text-transform:uppercase;font-weight:500;color:#cfc9bc;transition:all .3s var(--ease);display:flex;align-items:center;gap:8px
+}
+.filter:hover{border-color:var(--gold);color:var(--gold-light)}
+.filter.active{background:var(--gold-grad);color:#1a1305;border-color:transparent;box-shadow:var(--glow);font-weight:600}
+.filter .cnt{font-size:10px;opacity:.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:26px}
+.card{
+  position:relative;background:linear-gradient(180deg,#171717,#101010);border:1px solid rgba(255,255,255,.05);
+  border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;
+  transition:transform .45s var(--ease),border-color .45s,box-shadow .45s;
+}
+.card::before{ /* тонкая золотая рамка при наведении */
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+  background:linear-gradient(160deg,rgba(245,215,110,.8),transparent 35%,transparent 65%,rgba(212,175,55,.6));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;transition:opacity .45s;
+}
+.card:hover{transform:translateY(-8px);box-shadow:var(--shadow),0 0 40px rgba(212,175,55,.12)}
+.card:hover::before{opacity:1}
+.card-media{position:relative;aspect-ratio:4/3;overflow:hidden;background:#0d0d0d}
+.card-media img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.card:hover .card-media img,.card:hover .ph-icon{transform:scale(1.07)}
+.card-media::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent 45%);pointer-events:none}
+.badge{
+  position:absolute;top:14px;left:14px;z-index:1;padding:6px 12px;border-radius:30px;font-size:10px;font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;background:rgba(10,10,10,.75);border:1px solid var(--line-strong);color:var(--gold-light);
+  backdrop-filter:blur(6px)
+}
+.halal-seal{
+  position:absolute;top:12px;right:12px;z-index:1;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(10,10,10,.7);border:1px solid var(--line-strong);font-family:serif;color:var(--gold);font-size:14px;backdrop-filter:blur(6px)
+}
+.card-body{padding:22px 22px 24px;display:flex;flex-direction:column;flex:1}
+.card-cat{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.card-title{font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.25;margin:8px 0 10px}
+.card-desc{color:var(--muted);font-size:13.5px;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid rgba(212,175,55,.12)}
+.price{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--gold-light);white-space:nowrap}
+.price small{font-family:var(--sans);font-size:12px;color:var(--muted);font-weight:400}
+.add-btn.added{background:linear-gradient(135deg,#3d6b47,#7bc48b);color:#fff}
+
+/* Placeholder-изображение (если фото не загружено) */
+.ph{
+  position:absolute;inset:0;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 45%,var(--ph-c,#2a1a12) 0%,#0b0b0b 70%);
+}
+.ph::before{content:"";position:absolute;inset:0;background-image:var(--ornament);opacity:.9}
+.ph-icon{position:relative;width:46%;max-width:150px;transition:transform .9s var(--ease);filter:drop-shadow(0 0 14px rgba(212,175,55,.35))}
+.ph-label{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.4em;color:rgba(245,215,110,.6);text-transform:uppercase;z-index:1}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 0;font-family:var(--serif-2);font-size:22px;font-style:italic}
+
+/* =========================================================
+   6. О НАС
+   ========================================================= */
+.about{background:var(--bg-2);overflow:hidden}
+.about::before{content:"";position:absolute;inset:0;background-image:var(--ornament);opacity:.6;pointer-events:none}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;position:relative}
+.about-text .section-title{text-align:left}
+.about-text p{color:#c9c3b6;margin-top:18px;font-weight:300}
+.about-quote{margin-top:30px;padding:20px 24px;border-left:2px solid var(--gold);font-family:var(--serif-2);font-size:22px;font-style:italic;color:var(--gold-light);background:linear-gradient(90deg,rgba(212,175,55,.08),transparent)}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.feature{
+  padding:28px 24px;border:1px solid var(--line);border-radius:var(--radius);background:rgba(10,10,10,.6);
+  transition:all .4s var(--ease);
+}
+.feature:hover{border-color:var(--gold);box-shadow:var(--glow);transform:translateY(-4px)}
+.feature-ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-strong);margin-bottom:16px;color:var(--gold)}
+.feature-ic svg{width:24px;height:24px}
+.feature h3{font-family:var(--serif);font-size:19px;margin-bottom:6px}
+.feature p{font-size:13px;color:var(--muted)}
+
+/* =========================================================
+   7. ФУТЕР / КОНТАКТЫ
+   ========================================================= */
+.footer{background:#070707;border-top:1px solid var(--line);position:relative;padding:80px 0 0}
+.footer::before{content:"";position:absolute;top:-1px;left:50%;transform:translateX(-50%);width:200px;height:1px;background:var(--gold);box-shadow:0 0 20px var(--gold)}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
+.footer h4{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;font-weight:600}
+.footer p,.footer li{color:#bdb7aa;font-size:14px;list-style:none;margin-bottom:10px}
+.footer a:hover{color:var(--gold-light)}
+.footer .about-short{margin-top:18px;max-width:300px;color:var(--muted)}
+.contact-row{display:flex;gap:12px;align-items:flex-start}
+.contact-row svg{width:18px;height:18px;color:var(--gold);flex:none;margin-top:3px}
+.socials{display:flex;gap:12px;margin-top:18px}
+.social{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:all .3s var(--ease)}
+.social svg{width:19px;height:19px}
+.social:hover{border-color:var(--gold);color:var(--gold-light);box-shadow:var(--glow);transform:translateY(-3px)}
+.phone-big{font-family:var(--serif);font-size:24px;color:var(--text)!important;font-weight:700}
+.hours-list li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed rgba(212,175,55,.12);padding-bottom:8px}
+.footer-bottom{margin-top:60px;padding:24px 0;border-top:1px solid rgba(212,175,55,.12);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;color:#7a756b}
+.admin-link{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5a564e;transition:color .3s}
+.admin-link:hover{color:var(--gold)}
+
+/* =========================================================
+   8. КОРЗИНА (выезжающая панель)
+   ========================================================= */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:70;opacity:0;pointer-events:none;transition:opacity .4s}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);z-index:80;background:#0e0e0e;
+  border-left:1px solid var(--line);transform:translateX(100%);transition:transform .5s var(--ease);
+  display:flex;flex-direction:column;box-shadow:-30px 0 60px rgba(0,0,0,.6)
+}
+.drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:22px 24px;border-bottom:1px solid var(--line)}
+.drawer-head h3{font-family:var(--serif);font-size:26px}
+.drawer-body{flex:1;overflow-y:auto;padding:8px 24px 24px}
+.cart-item{display:grid;grid-template-columns:72px 1fr auto;gap:14px;padding:18px 0;border-bottom:1px solid rgba(212,175,55,.1);align-items:center;animation:fadeIn .4s var(--ease)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}}
+.cart-thumb{width:72px;height:72px;border-radius:10px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.cart-thumb img{width:100%;height:100%;object-fit:cover}
+.cart-thumb .ph-icon{width:60%}
+.cart-item h5{font-family:var(--serif);font-size:16px;line-height:1.25}
+.cart-item .unit-price{font-size:12px;color:var(--muted)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:30px;margin-top:8px}
+.qty button{width:30px;height:30px;font-size:16px;color:var(--gold-light);transition:background .2s;border-radius:50%}
+.qty button:hover{background:rgba(212,175,55,.12)}
+.qty span{min-width:28px;text-align:center;font-weight:600;font-size:14px}
+.cart-right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.cart-right strong{font-family:var(--serif);font-size:18px;color:var(--gold-light);white-space:nowrap}
+.remove{color:#7a756b;font-size:12px;display:flex;align-items:center;gap:4px;transition:color .2s}
+.remove:hover{color:var(--danger)}
+.remove svg{width:14px;height:14px}
+.cart-empty{text-align:center;padding:60px 10px;color:var(--muted)}
+.cart-empty svg{width:70px;height:70px;color:var(--gold);opacity:.6;margin:0 auto 16px}
+.cart-empty p{font-family:var(--serif-2);font-size:22px;font-style:italic;margin-bottom:22px}
+.summary{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:12px;background:rgba(212,175,55,.03)}
+.summary-row{display:flex;justify-content:space-between;font-size:14px;color:#c9c3b6;margin:6px 0}
+.summary-row.total{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:16px;color:var(--text)}
+.summary-row.total strong{font-family:var(--serif);font-size:26px}
+.summary .hint{font-size:12px;color:var(--gold);margin-top:6px}
+
+/* Формы */
+.form-title{font-family:var(--serif);font-size:20px;margin:28px 0 14px;display:flex;align-items:center;gap:12px}
+.form-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.field{margin-bottom:14px;position:relative}
+.field label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.field label b{color:var(--gold)}
+.input{
+  width:100%;padding:14px 16px;border-radius:10px;border:1px solid rgba(212,175,55,.2);background:#0a0a0a;color:var(--text);
+  transition:border-color .3s,box-shadow .3s;outline:none;font-size:15px
+}
+.input::placeholder{color:#5c584f}
+.input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.12)}
+textarea.input{resize:vertical;min-height:80px}
+select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23d4af37' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+.field.error .input{border-color:var(--danger);box-shadow:0 0 0 3px rgba(224,106,90,.12)}
+.field .err{display:none;color:var(--danger);font-size:12px;margin-top:5px}
+.field.error .err{display:block}
+.drawer-foot{padding:18px 24px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#0b0b0b}
+
+/* Модальное окно успеха */
+.modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .4s}
+.modal.open{opacity:1;pointer-events:auto}
+.modal-box{
+  width:min(460px,100%);text-align:center;padding:44px 32px;border-radius:20px;border:1px solid var(--line-strong);
+  background:radial-gradient(circle at top,#1c170b,#0c0c0c 70%);box-shadow:var(--shadow),0 0 60px rgba(212,175,55,.15);
+  transform:scale(.9);transition:transform .5s var(--ease);position:relative;overflow:hidden
+}
+.modal.open .modal-box{transform:none}
+.modal-box::before{content:"";position:absolute;inset:0;background-image:var(--ornament);opacity:.6;pointer-events:none}
+.check{width:84px;height:84px;margin:0 auto 20px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;box-shadow:var(--glow);position:relative}
+.check svg{width:40px;height:40px;stroke:var(--gold-light);stroke-dasharray:60;stroke-dashoffset:60}
+.modal.open .check svg{animation:draw .8s .3s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.modal-box h3{font-family:var(--serif);font-size:30px;margin-bottom:10px;position:relative}
+.modal-box p{color:#c9c3b6;position:relative}
+.modal-box .order-no{font-family:var(--serif);color:var(--gold-light);font-size:22px;margin:14px 0 24px;position:relative}
+
+/* Уведомления */
+.toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none;width:calc(100% - 40px);max-width:420px}
+.toast{
+  padding:13px 22px;border-radius:40px;background:rgba(20,20,20,.95);border:1px solid var(--line-strong);
+  box-shadow:var(--shadow),0 0 20px rgba(212,175,55,.15);font-size:14px;display:flex;align-items:center;gap:10px;
+  animation:toastIn .45s var(--ease);backdrop-filter:blur(8px)
+}
+.toast.err{border-color:rgba(224,106,90,.6)}
+.toast::before{content:"✦";color:var(--gold)}
+.toast.err::before{content:"!";color:var(--danger);font-weight:700}
+.toast.out{animation:toastOut .35s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(20px)}}
+
+/* Появление при прокрутке */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.reveal.visible{opacity:1;transform:none}
+
+/* =========================================================
+   9. АДМИН-ПАНЕЛЬ
+   ========================================================= */
+.admin{display:none;min-height:100vh;padding:110px 0 60px;background:var(--bg);background-image:var(--ornament)}
+body.is-admin .site{display:none}
+body.is-admin .admin{display:block}
+body.is-admin .nav,body.is-admin #cartBtn,body.is-admin .burger{display:none}
+.login-box{max-width:420px;margin:40px auto;padding:44px 34px;border:1px solid var(--line-strong);border-radius:20px;background:#0f0f0f;text-align:center;box-shadow:var(--shadow)}
+.login-box h2{font-family:var(--serif);font-size:30px;margin:12px 0 6px}
+.login-box p{color:var(--muted);font-size:13px;margin-bottom:26px}
+.login-box .field{text-align:left}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.admin-top h2{font-family:var(--serif);font-size:34px}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:28px;overflow-x:auto}
+.tab{padding:14px 20px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .3s;white-space:nowrap}
+.tab.active{color:var(--gold-light);border-bottom-color:var(--gold)}
+.tab .pill{display:inline-block;margin-left:6px;background:var(--gold);color:#000;border-radius:10px;padding:0 7px;font-size:10px;font-weight:700}
+.admin-grid{display:grid;grid-template-columns:400px 1fr;gap:28px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:16px;background:#0f0f0f;padding:24px}
+.panel h3{font-family:var(--serif);font-size:22px;margin-bottom:18px}
+.sticky{position:sticky;top:90px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.upload{
+  border:1px dashed var(--line-strong);border-radius:12px;aspect-ratio:4/3;position:relative;overflow:hidden;
+  display:grid;place-items:center;text-align:center;cursor:pointer;transition:all .3s;background:#0a0a0a
+}
+.upload:hover,.upload.drag{border-color:var(--gold);box-shadow:var(--glow)}
+.upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.field label.upload{text-transform:none;letter-spacing:normal;font-size:13px;margin:0}
+.upload .up-hint{color:var(--muted);font-size:13px;padding:20px;line-height:1.5}
+.upload .up-hint small{font-size:11px;opacity:.7}
+.upload .up-hint svg{display:block;width:34px;height:34px;color:var(--gold);margin:0 auto 10px}
+.upload input{display:none}
+.up-actions{display:flex;gap:8px;margin-top:8px}
+.prod-row{display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:center;padding:14px;border:1px solid rgba(212,175,55,.1);border-radius:12px;margin-bottom:10px;background:#0b0b0b;transition:border-color .3s}
+.prod-row:hover{border-color:var(--line-strong)}
+.prod-row.editing{border-color:var(--gold);box-shadow:var(--glow)}
+.prod-row .thumb{width:64px;height:64px;border-radius:10px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.prod-row .thumb img{width:100%;height:100%;object-fit:cover}
+.prod-row .thumb .ph-icon{width:60%}
+.prod-row h4{font-family:var(--serif);font-size:16px}
+.prod-row .meta{font-size:12px;color:var(--muted)}
+.prod-row .meta b{color:var(--gold-light);font-weight:600}
+.row-actions{display:flex;gap:6px}
+.mini{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:all .25s}
+.mini svg{width:16px;height:16px}
+.mini:hover{border-color:var(--gold);color:var(--gold-light)}
+.mini.del:hover{border-color:var(--danger);color:var(--danger)}
+.list-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.list-head .input{max-width:240px;padding:10px 14px}
+.order{border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;background:#0f0f0f}
+.order-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.order-head h4{font-family:var(--serif);font-size:20px}
+.order-head time{font-size:12px;color:var(--muted)}
+.order-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.order dl{font-size:13px}
+.order dt{color:var(--muted);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-top:8px}
+.order dd{color:var(--text)}
+.order ul{list-style:none;font-size:13px}
+.order li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed rgba(212,175,55,.1)}
+.order .o-total{display:flex;justify-content:space-between;margin-top:10px;font-family:var(--serif);font-size:18px;color:var(--gold-light)}
+.order-foot{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.order-foot select{max-width:200px;padding:9px 36px 9px 12px;font-size:13px}
+.status{padding:4px 12px;border-radius:20px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;border:1px solid}
+.status.new{color:var(--gold-light);border-color:var(--gold)}
+.status.work{color:#8ab4f8;border-color:#8ab4f8}
+.status.done{color:var(--success);border-color:var(--success)}
+.status.cancel{color:var(--danger);border-color:var(--danger)}
+.note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+.storage-bar{height:6px;border-radius:6px;background:#1a1a1a;overflow:hidden;margin-top:8px}
+.storage-bar i{display:block;height:100%;background:var(--gold-grad)}
+
+/* =========================================================
+   10. АДАПТИВ
+   ========================================================= */
+@media (max-width:1024px){
+  .hero .container{grid-template-columns:1fr}
+  .hero-emblem{display:none}
+  .about-grid{grid-template-columns:1fr;gap:40px}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .admin-grid{grid-template-columns:1fr}
+  .sticky{position:static}
+}
+@media (max-width:860px){
+  .nav{display:none}
+  .burger{display:grid}
+}
+@media (max-width:600px){
+  body{font-size:14px}
+  .section{padding:70px 0}
+  .container{padding:0 16px}
+  .logo-mark{width:38px;height:38px}
+  .logo-title{font-size:19px}
+  .logo-sub{font-size:8px;letter-spacing:.3em}
+  .icon-btn{width:42px;height:42px}
+  .hero{padding:110px 0 80px}
+  .hero-cta .btn{width:100%}
+  .hero-stats{gap:22px;justify-content:space-between}
+  .hero-stats strong{font-size:24px}
+  .filters{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:6px;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .filter{flex:none}
+  .grid{grid-template-columns:1fr;gap:20px}
+  .features{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr;gap:34px}
+  .footer-bottom{flex-direction:column;text-align:center}
+  .row-2,.order-grid{grid-template-columns:1fr}
+  .prod-row{grid-template-columns:54px 1fr;}
+  .prod-row .thumb{width:54px;height:54px}
+  .row-actions{grid-column:1/-1;justify-content:flex-end}
+  .panel{padding:18px}
+}
+@media (min-width:601px) and (max-width:900px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- SVG-спрайт: иконки и орнаменты, переиспользуются через <use> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8c6a1a"/><stop offset=".35" stop-color="#d4af37"/>
+      <stop offset=".55" stop-color="#f5d76e"/><stop offset="1" stop-color="#9a7520"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-star8" viewBox="0 0 100 100">
+    <g fill="none" stroke="url(#gGold)" stroke-width="2.2">
+      <rect x="22" y="22" width="56" height="56"/>
+      <rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/>
+      <circle cx="50" cy="50" r="15"/>
+      <circle cx="50" cy="50" r="46" stroke-width="1" opacity=".5"/>
+    </g>
+    <circle cx="50" cy="50" r="5" fill="url(#gGold)"/>
+  </symbol>
+  <symbol id="i-diamond" viewBox="0 0 20 20"><path d="M10 1l4 9-4 9-4-9z" fill="url(#gGold)"/><circle cx="10" cy="10" r="1.6" fill="#0a0a0a"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></g></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M10 17h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></g></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></g></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+  <symbol id="i-tg" viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 4.3l-3.1 14.6c-.2 1-.8 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.8-7.9c.4-.3-.1-.5-.6-.2L6.8 12.8 2.1 11.3c-1-.3-1-1 .2-1.5l18.2-7c.9-.3 1.6.2 1.4 1.5z"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></g></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></g></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15z"/><path d="M5 19l8-8"/></g></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></g></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 9h4l3 3v4h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+
+  <!-- Иконки категорий для placeholder-изображений -->
+  <symbol id="ph-beef" viewBox="0 0 120 120"><g fill="none" stroke="url(#gGold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 64c0-20 18-34 40-34 20 0 36 12 36 30 0 20-16 34-40 34-22 0-36-12-36-30z"/>
+    <path d="M30 64c0-15 14-26 32-26 16 0 28 9 28 22" opacity=".55"/>
+    <circle cx="70" cy="62" r="8"/><circle cx="70" cy="62" r="3" fill="url(#gGold)"/>
+    <path d="M38 72c6 4 12 5 18 3M44 52c4-2 9-3 14-2M80 76c-4 3-8 5-13 5" opacity=".7"/></g></symbol>
+  <symbol id="ph-lamb" viewBox="0 0 120 120"><g fill="none" stroke="url(#gGold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M70 22c16 0 28 12 28 26 0 12-8 20-18 24L52 82 38 68l10-28c4-10 12-18 22-18z"/>
+    <path d="M52 82L34 98M38 68L22 84"/><circle cx="28" cy="96" r="6"/><circle cx="20" cy="88" r="6"/>
+    <path d="M62 36c6-3 14-2 20 4M58 52c8 2 16 0 22-6" opacity=".6"/></g></symbol>
+  <symbol id="ph-chicken" viewBox="0 0 120 120"><g fill="none" stroke="url(#gGold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M72 20c16 0 28 12 28 27 0 12-7 21-18 25l-18 6-16-16 5-19c3-14 9-23 19-23z"/>
+    <path d="M52 66L30 88"/><circle cx="25" cy="88" r="6"/><circle cx="31" cy="95" r="6"/>
+    <path d="M70 32c8 0 16 6 18 14" opacity=".6"/></g></symbol>
+  <symbol id="ph-dairy" viewBox="0 0 120 120"><g fill="none" stroke="url(#gGold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 18h22v12l9 14v52a6 6 0 0 1-6 6H39a6 6 0 0 1-6-6V44l9-14z"/>
+    <path d="M42 30h22M33 58h40M33 80h40" opacity=".6"/>
+    <path d="M78 74l22-10v24l-22 10z"/><path d="M78 74l-0 24" /><circle cx="88" cy="80" r="2.4"/><circle cx="93" cy="87" r="1.6"/></g></symbol>
+</svg>
+
+<!-- ======================= ШАПКА ======================= -->
+<header class="header" id="header">
+  <div class="container">
+    <a href="#home" class="logo" aria-label="ХАЛЯЛЬ — на главную">
+      <svg class="logo-mark"><use href="#i-star8"/></svg>
+      <span class="logo-text">
+        <span class="logo-title gold-text">ХАЛЯЛЬ</span>
+        <span class="logo-sub">мясной бутик</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Главное меню">
+      <a href="#home" class="active">Главная</a>
+      <a href="#catalog">Каталог</a>
+      <a href="#about">О нас</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <a href="#home" class="btn btn-outline btn-sm admin-exit" style="display:none" id="toSiteBtn">← На сайт</a>
+      <button class="icon-btn" id="cartBtn" aria-label="Корзина">
+        <svg><use href="#i-cart"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="icon-btn burger" id="burger" aria-label="Меню"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<!-- Мобильное меню -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="icon-btn close-x" data-close-menu aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
+  <svg style="width:60px;height:60px"><use href="#i-star8"/></svg>
+  <a href="#home" data-close-menu>Главная</a>
+  <a href="#catalog" data-close-menu>Каталог</a>
+  <a href="#about" data-close-menu>О нас</a>
+  <a href="#contacts" data-close-menu>Контакты</a>
+</div>
+
+<!-- ======================= САЙТ ======================= -->
+<main class="site">
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-pattern"></div>
+    <div class="container">
+      <div>
+        <span class="hero-badge reveal"><span class="arabic">حلال</span> 100% халяль · сертифицировано</span>
+        <h1 class="reveal">
+          <span class="gold-text">Премиальное мясо ХАЛЯЛЬ</span>
+          <span class="line2">для вашего стола</span>
+        </h1>
+        <p class="lead reveal">Отборная говядина, нежная баранина и домашняя птица от проверенных фермерских хозяйств. Убой строго по канонам, охлаждённое — никогда не замороженное. Доставка в день заказа.</p>
+        <div class="hero-cta reveal">
+          <a href="#catalog" class="btn btn-gold">Смотреть каталог</a>
+          <a href="#about" class="btn btn-outline">О магазине</a>
+        </div>
+        <div class="hero-stats reveal">
+          <div><strong class="gold-text">100%</strong><span>Халяль</span></div>
+          <div><strong class="gold-text">24 ч</strong><span>От фермы до вас</span></div>
+          <div><strong class="gold-text">2 ч</strong><span>Доставка</span></div>
+        </div>
+      </div>
+      <div class="hero-emblem reveal" aria-hidden="true">
+        <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
+        <svg class="star" viewBox="0 0 100 100"><use href="#i-star8" opacity=".35"/></svg>
+        <div class="center"><div><div class="ar gold-text">حلال</div><small>Halal · Premium</small></div></div>
+      </div>
+    </div>
+    <div class="scroll-hint"><i></i>Листайте</div>
+  </section>
+
+  <!-- Бегущая строка -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marquee"></div>
+  </div>
+
+  <!-- КАТАЛОГ -->
+  <section class="section catalog" id="catalog">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Наш ассортимент</span>
+        <h2 class="section-title">Каталог <span class="gold-text">бутика</span></h2>
+        <div class="divider"><svg><use href="#i-diamond"/></svg></div>
+        <p class="section-sub">Каждый отруб проходит ручной отбор мастера-мясника. Выберите категорию — мы подготовим заказ к вашему столу.</p>
+      </div>
+      <div class="filters reveal" id="filters"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- О НАС -->
+  <section class="section about" id="about">
+    <div class="container about-grid">
+      <div class="about-text reveal">
+        <span class="eyebrow">О нас</span>
+        <h2 class="section-title">Традиции, которым <span class="gold-text">доверяют</span></h2>
+        <div class="divider" style="margin-left:0"><svg><use href="#i-diamond"/></svg></div>
+        <p>Мы — семейный мясной бутик, где качество начинается задолго до прилавка. Работаем напрямую с фермерскими хозяйствами Кавказа и Поволжья, где животные растут на вольном выпасе и натуральных кормах.</p>
+        <p>Убой производится строго по канонам ислама с произнесением такбира, под контролем духовного управления. Мясо поступает к нам охлаждённым и попадает к вам в течение суток.</p>
+        <div class="about-quote">«Чистое — значит честное. Каждый кусок мы выбираем так, как выбрали бы для своей семьи».</div>
+      </div>
+      <div class="features">
+        <div class="feature reveal"><div class="feature-ic"><svg><use href="#i-shield"/></svg></div><h3>Сертификат Халяль</h3><p>Каждая партия сопровождается сертификатом и ветеринарными документами.</p></div>
+        <div class="feature reveal"><div class="feature-ic"><svg><use href="#i-leaf"/></svg></div><h3>Фермерское качество</h3><p>Вольный выпас, без гормонов и антибиотиков роста.</p></div>
+        <div class="feature reveal"><div class="feature-ic"><svg><use href="#i-snow"/></svg></div><h3>Только охлаждённое</h3><p>Никакой заморозки — холодовая цепь от фермы до двери.</p></div>
+        <div class="feature reveal"><div class="feature-ic"><svg><use href="#i-truck"/></svg></div><h3>Доставка за 2 часа</h3><p>Бережная упаковка в термосумках. Бесплатно от 5 000 ₽.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ======================= АДМИН-ПАНЕЛЬ ======================= -->
+<section class="admin" id="admin">
+  <div class="container" id="adminRoot"></div>
+</section>
+
+<!-- ======================= ФУТЕР ======================= -->
+<footer class="footer" id="contacts">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="#home" class="logo">
+          <svg class="logo-mark"><use href="#i-star8"/></svg>
+          <span class="logo-text"><span class="logo-title gold-text">ХАЛЯЛЬ</span><span class="logo-sub">мясной бутик</span></span>
+        </a>
+        <p class="about-short">Премиальное охлаждённое мясо и фермерская молочная продукция. Строго халяль.</p>
+        <div class="socials">
+          <a class="social" id="tgLink" target="_blank" rel="noopener" aria-label="Telegram"><svg><use href="#i-tg"/></svg></a>
+          <a class="social" id="igLink" target="_blank" rel="noopener" aria-label="Instagram"><svg><use href="#i-ig"/></svg></a>
+          <a class="social" id="phoneIcon" aria-label="Позвонить"><svg><use href="#i-phone"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4>Контакты</h4>
+        <p><a class="phone-big" id="phoneLink"></a></p>
+        <div class="contact-row"><svg><use href="#i-pin"/></svg><p id="addrText"></p></div>
+        <div class="contact-row"><svg><use href="#i-tg"/></svg><p><a id="tgLink2" target="_blank" rel="noopener"></a></p></div>
+        <div class="contact-row"><svg><use href="#i-ig"/></svg><p><a id="igLink2" target="_blank" rel="noopener"></a></p></div>
+      </div>
+      <div>
+        <h4>Часы работы</h4>
+        <ul class="hours-list" id="hoursList"></ul>
+      </div>
+      <div>
+        <h4>Навигация</h4>
+        <ul>
+          <li><a href="#home">Главная</a></li>
+          <li><a href="#catalog">Каталог</a></li>
+          <li><a href="#about">О нас</a></li>
+          <li><a href="#" id="footerCart">Корзина</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span id="copyright"></span>
+      <a href="#admin" class="admin-link">Админ-панель</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ======================= КОРЗИНА ======================= -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Корзина" aria-hidden="true">
+  <div class="drawer-head">
+    <h3>Корзина</h3>
+    <button class="icon-btn" id="closeCart" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot"></div>
+</aside>
+
+<!-- Окно успешного заказа -->
+<div class="modal" id="successModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="check"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></div>
+    <h3 class="gold-text">Заказ принят!</h3>
+    <p>Благодарим за доверие. Наш менеджер свяжется с вами в ближайшее время для подтверждения.</p>
+    <div class="order-no" id="orderNo"></div>
+    <button class="btn btn-gold" id="successClose">Продолжить покупки</button>
+  </div>
+</div>
+
+<!-- Окно подтверждения (вместо системного confirm) -->
+<div class="modal" id="confirmModal" role="alertdialog" aria-modal="true">
+  <div class="modal-box">
+    <h3 class="gold-text" style="font-size:24px">Подтвердите действие</h3>
+    <p id="confirmText"></p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;position:relative">
+      <button class="btn btn-outline btn-sm" id="confirmNo">Отмена</button>
+      <button class="btn btn-danger btn-sm" id="confirmYes">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* =========================================================
+   НАСТРОЙКИ МАГАЗИНА — меняйте здесь
+   ========================================================= */
+const CONFIG = {
+  shopName: 'ХАЛЯЛЬ',
+  // 🔐 Пароль админ-панели (поменяйте перед запуском!)
+  adminPassword: 'halal2026',
+  phone: '+7 (999) 123-45-67',
+  address: 'г. Москва, ул. Примерная, д. 12',
+  telegram: 'https://t.me/halal_butik',
+  instagram: 'https://instagram.com/halal_butik',
+  hours: [
+    ['Пн — Пт', '09:00 — 21:00'],
+    ['Суббота', '09:00 — 22:00'],
+    ['Воскресенье', '10:00 — 20:00'],
+  ],
+  deliveryPrice: 300,      // стоимость доставки, ₽
+  freeDeliveryFrom: 5000,  // бесплатная доставка от суммы, ₽
+  // Фото для Hero-секции (URL). Пусто — используется атмосферный градиент.
+  heroImage: '',
+  // Отправка заказов в Telegram (необязательно).
+  // Создайте бота через @BotFather, узнайте chat_id (например, через @userinfobot).
+  // ВНИМАНИЕ: токен виден в коде страницы — используйте отдельного бота только для заказов.
+  telegramBot: { token: '', chatId: '' },
+};
+
+/* Категории каталога */
+const CATEGORIES = {
+  beef:    { name: 'Говядина',             color: '#3a1712' },
+  lamb:    { name: 'Баранина',             color: '#33190f' },
+  chicken: { name: 'Курица',               color: '#2e2210' },
+  dairy:   { name: 'Молочная продукция',   color: '#1f2128' },
+};
+
+/* Демо-каталог (загружается при первом запуске или по кнопке «Сбросить») */
+const DEFAULT_PRODUCTS = [
+  { id:'p1',  cat:'beef',    name:'Рибай говяжий мраморный', price:3290, unit:'кг', badge:'Премиум',
+    desc:'Толстый край с выраженной мраморностью, сухое вызревание 21 день. Идеален для стейков на гриле.' },
+  { id:'p2',  cat:'beef',    name:'Вырезка говяжья (тендерлойн)', price:2790, unit:'кг', badge:'Хит',
+    desc:'Самая нежная часть туши. Для медальонов, бефстроганова и шатобриана.' },
+  { id:'p3',  cat:'beef',    name:'Говядина мякоть (лопатка)', price:1190, unit:'кг', badge:'',
+    desc:'Мясо без кости для плова, гуляша, жаркого и домашнего фарша.' },
+  { id:'p4',  cat:'lamb',    name:'Каре ягнёнка', price:2490, unit:'кг', badge:'Премиум',
+    desc:'Французская зачистка рёбрышек, молодой ягнёнок до 6 месяцев. Нежный вкус без постороннего запаха.' },
+  { id:'p5',  cat:'lamb',    name:'Баранина — окорок на кости', price:1390, unit:'кг', badge:'',
+    desc:'Задняя нога для запекания целиком, шурпы и шашлыка. Фермерская курдючная порода.' },
+  { id:'p6',  cat:'chicken', name:'Курица целая домашняя', price:650, unit:'кг', badge:'Фермерская',
+    desc:'Птица свободного выгула, натуральные корма. Насыщенный бульон и плотное, вкусное мясо.' },
+  { id:'p7',  cat:'chicken', name:'Курица целая (бройлер)', price:290, unit:'кг', badge:'',
+    desc:'Охлаждённый цыплёнок-бройлер халяль. Нежное мясо для ежедневного меню.' },
+  { id:'p8',  cat:'chicken', name:'Разделка курицы: филе грудки', price:460, unit:'кг', badge:'',
+    desc:'Филе без кожи и кости — для запекания, котлет и правильного питания.' },
+  { id:'p9',  cat:'chicken', name:'Разделка курицы: бёдра и голень', price:360, unit:'кг', badge:'',
+    desc:'Сочные части для гриля, тандыра и плова. Разделка в день продажи.' },
+  { id:'p10', cat:'dairy',   name:'Молоко домашнее коровье', price:160, unit:'л', badge:'Свежее',
+    desc:'Цельное, непастеризованное, жирность 4–6%. Надой текущего дня.' },
+  { id:'p11', cat:'dairy',   name:'Сыр «Чабан»', price:890, unit:'кг', badge:'Хит',
+    desc:'Традиционный рассольный сыр из коровьего и овечьего молока. Солоновато-сливочный вкус.' },
+  { id:'p12', cat:'dairy',   name:'Сметана домашняя 30%', price:320, unit:'0,5 кг', badge:'',
+    desc:'Густая фермерская сметана — ложка стоит. Без загустителей и растительных жиров.' },
+  { id:'p13', cat:'dairy',   name:'Творог домашний', price:540, unit:'кг', badge:'',
+    desc:'Зернистый творог из цельного молока, жирность около 9%.' },
+  { id:'p14', cat:'dairy',   name:'Катык (айран) натуральный', price:140, unit:'л', badge:'',
+    desc:'Кисломолочный напиток на живой закваске. Освежает и помогает пищеварению.' },
+];
+
+/* =========================================================
+   ХРАНИЛИЩЕ (localStorage)
+   ========================================================= */
+const KEYS = { products:'halal_products', cart:'halal_cart', orders:'halal_orders', auth:'halal_admin' };
+
+const store = {
+  get(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (e) {
+      toast('Недостаточно места в хранилище браузера. Уменьшите размер фото.', true);
+      return false;
+    }
+  },
+};
+
+let products = store.get(KEYS.products, null);
+if (!Array.isArray(products)) { products = structuredClone(DEFAULT_PRODUCTS); store.set(KEYS.products, products); }
+let cart = store.get(KEYS.cart, []);        // [{id, qty}]
+let orders = store.get(KEYS.orders, []);
+let activeFilter = 'all';
+
+/* =========================================================
+   УТИЛИТЫ
+   ========================================================= */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const rub = n => new Intl.NumberFormat('ru-RU').format(Math.round(n)) + ' ₽';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const findProduct = id => products.find(p => p.id === id);
+
+/** Всплывающее уведомление */
+function toast(msg, isError = false) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (isError ? ' err' : '');
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 350); }, 2600);
+}
+
+/** Красивое окно подтверждения, возвращает Promise<boolean> */
+function ask(text) {
+  return new Promise(resolve => {
+    const m = $('#confirmModal');
+    $('#confirmText').textContent = text;
+    m.classList.add('open');
+    const done = v => { m.classList.remove('open'); m.onclick = null; resolve(v); };
+    m.onclick = e => {
+      if (e.target.id === 'confirmYes') done(true);
+      else if (e.target.id === 'confirmNo' || e.target === m) done(false);
+    };
+  });
+}
+
+/** Изображение товара: фото или фирменный placeholder категории */
+function mediaHTML(p) {
+  if (p.image) return `<img src="${p.image}" alt="${esc(p.name)}" loading="lazy">`;
+  const c = CATEGORIES[p.cat] || CATEGORIES.beef;
+  return `<div class="ph" style="--ph-c:${c.color}">
+            <svg class="ph-icon" viewBox="0 0 120 120"><use href="#ph-${p.cat in CATEGORIES ? p.cat : 'beef'}"/></svg>
+          </div>`;
+}
+
+/* =========================================================
+   КОНТАКТЫ ИЗ CONFIG
+   ========================================================= */
+function applyConfig() {
+  const tel = 'tel:' + CONFIG.phone.replace(/[^\d+]/g, '');
+  $('#phoneLink').textContent = CONFIG.phone; $('#phoneLink').href = tel; $('#phoneIcon').href = tel;
+  $('#addrText').textContent = CONFIG.address;
+  ['#tgLink', '#tgLink2'].forEach(s => $(s).href = CONFIG.telegram);
+  ['#igLink', '#igLink2'].forEach(s => $(s).href = CONFIG.instagram);
+  $('#tgLink2').textContent = '@' + CONFIG.telegram.split('/').pop();
+  $('#igLink2').textContent = '@' + CONFIG.instagram.split('/').filter(Boolean).pop();
+  $('#hoursList').innerHTML = CONFIG.hours.map(([d, t]) => `<li><span>${d}</span><span>${t}</span></li>`).join('');
+  $('#copyright').textContent = `© ${new Date().getFullYear()} «${CONFIG.shopName}» — мясной бутик. Все права защищены.`;
+  if (CONFIG.heroImage) {
+    const bg = $('#heroBg');
+    bg.style.backgroundImage = `url("${CONFIG.heroImage}")`;
+    bg.classList.add('has-image');
+  }
+  const words = ['Сертифицированный халяль','Охлаждённое мясо','Фермерские хозяйства','Ручная разделка','Доставка за 2 часа','Сыр «Чабан»','Каре ягнёнка','Мраморная говядина'];
+  $('#marquee').innerHTML = [...words, ...words].map(w => `<span>${w}</span>`).join('');
+}
+
+/* =========================================================
+   КАТАЛОГ
+   ========================================================= */
+function renderFilters() {
+  const counts = products.reduce((a, p) => (a[p.cat] = (a[p.cat] || 0) + 1, a), {});
+  const items = [['all', 'Все', products.length], ...Object.entries(CATEGORIES).map(([k, v]) => [k, v.name, counts[k] || 0])];
+  $('#filters').innerHTML = items.map(([k, n, c]) =>
+    `<button class="filter ${k === activeFilter ? 'active' : ''}" data-filter="${k}">${n}<span class="cnt">${c}</span></button>`).join('');
+}
+
+function renderCatalog() {
+  renderFilters();
+  const list = activeFilter === 'all' ? products : products.filter(p => p.cat === activeFilter);
+  if (!list.length) { $('#grid').innerHTML = `<div class="empty">В этой категории пока нет товаров</div>`; return; }
+  $('#grid').innerHTML = list.map((p, i) => `
+    <article class="card reveal" style="transition-delay:${(i % 4) * 70}ms">
+      <div class="card-media">
+        ${mediaHTML(p)}
+        ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
+        <span class="halal-seal" title="Халяль">حلال</span>
+      </div>
+      <div class="card-body">
+        <span class="card-cat">${esc(CATEGORIES[p.cat]?.name || '')}</span>
+        <h3 class="card-title">${esc(p.name)}</h3>
+        <p class="card-desc">${esc(p.desc)}</p>
+        <div class="card-foot">
+          <div class="price">${rub(p.price)} <small>/ ${esc(p.unit || 'шт')}</small></div>
+          <button class="btn btn-gold btn-sm add-btn" data-add="${p.id}">В корзину</button>
+        </div>
+      </div>
+    </article>`).join('');
+  observeReveal();
+}
+
+/* =========================================================
+   КОРЗИНА
+   ========================================================= */
+function saveCart() {
+  cart = cart.filter(i => findProduct(i.id) && i.qty > 0); // убираем удалённые из каталога товары
+  store.set(KEYS.cart, cart);
+  updateCartCount();
+}
+function cartTotals() {
+  const subtotal = cart.reduce((s, i) => s + (findProduct(i.id)?.price || 0) * i.qty, 0);
+  const delivery = subtotal === 0 || subtotal >= CONFIG.freeDeliveryFrom ? 0 : CONFIG.deliveryPrice;
+  return { subtotal, delivery, total: subtotal + delivery };
+}
+function updateCartCount(bump) {
+  const n = cart.reduce((s, i) => s + i.qty, 0);
+  const el = $('#cartCount');
+  el.textContent = n;
+  el.classList.toggle('show', n > 0);
+  if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
+function addToCart(id) {
+  const item = cart.find(i => i.id === id);
+  item ? item.qty++ : cart.push({ id, qty: 1 });
+  saveCart(); updateCartCount(true);
+  toast(`«${findProduct(id).name}» добавлен в корзину`);
+}
+function changeQty(id, d) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty = Math.min(99, item.qty + d);
+  saveCart(); renderCart();
+}
+function removeFromCart(id) { cart = cart.filter(i => i.id !== id); saveCart(); renderCart(); }
+
+function renderCart() {
+  saveCart();
+  const body = $('#drawerBody'), foot = $('#drawerFoot');
+  if (!cart.length) {
+    body.innerHTML = `<div class="cart-empty"><svg><use href="#i-cart"/></svg><p>Ваша корзина пуста</p>
+      <a href="#catalog" class="btn btn-outline" data-close-cart>Перейти в каталог</a></div>`;
+    foot.innerHTML = ''; return;
+  }
+  const { subtotal, delivery, total } = cartTotals();
+  const left = CONFIG.freeDeliveryFrom - subtotal;
+  // Сохраняем введённые в форму данные при перерисовке
+  const saved = {}; $$('#orderForm [name]').forEach(f => saved[f.name] = f.value);
+
+  body.innerHTML = cart.map(i => {
+    const p = findProduct(i.id);
+    return `<div class="cart-item">
+      <div class="cart-thumb">${mediaHTML(p)}</div>
+      <div>
+        <h5>${esc(p.name)}</h5>
+        <div class="unit-price">${rub(p.price)} / ${esc(p.unit)}</div>
+        <div class="qty">
+          <button data-qty="${p.id}" data-d="-1" aria-label="Меньше">−</button>
+          <span>${i.qty}</span>
+          <button data-qty="${p.id}" data-d="1" aria-label="Больше">+</button>
+        </div>
+      </div>
+      <div class="cart-right">
+        <strong>${rub(p.price * i.qty)}</strong>
+        <button class="remove" data-remove="${p.id}"><svg><use href="#i-trash"/></svg>Удалить</button>
+      </div>
+    </div>`;
+  }).join('') + `
+    <div class="summary">
+      <div class="summary-row"><span>Товары</span><span>${rub(subtotal)}</span></div>
+      <div class="summary-row"><span>Доставка</span><span>${delivery ? rub(delivery) : 'Бесплатно'}</span></div>
+      ${left > 0 ? `<div class="hint">Добавьте товаров ещё на ${rub(left)} — доставка бесплатно</div>` : ''}
+      <div class="summary-row total"><span>Итого</span><strong class="gold-text">${rub(total)}</strong></div>
+    </div>
+    <form id="orderForm" novalidate>
+      <div class="form-title">Оформление заказа</div>
+      <div class="field"><label for="f-name">Ваше имя <b>*</b></label>
+        <input class="input" id="f-name" name="name" autocomplete="name" placeholder="Например, Ахмед">
+        <div class="err">Укажите имя (минимум 2 символа)</div></div>
+      <div class="field"><label for="f-phone">Телефон <b>*</b></label>
+        <input class="input" id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__">
+        <div class="err">Введите корректный номер телефона</div></div>
+      <div class="field"><label for="f-addr">Адрес доставки <b>*</b></label>
+        <input class="input" id="f-addr" name="address" autocomplete="street-address" placeholder="Улица, дом, квартира, подъезд">
+        <div class="err">Адрес доставки обязателен</div></div>
+      <div class="field"><label for="f-comment">Комментарий к заказу</label>
+        <textarea class="input" id="f-comment" name="comment" placeholder="Удобное время, пожелания к разделке…"></textarea></div>
+    </form>`;
+  $$('#orderForm [name]').forEach(f => { if (saved[f.name]) f.value = saved[f.name]; });
+  foot.innerHTML = `<button class="btn btn-gold btn-block" id="checkoutBtn">Оформить заказ · ${rub(total)}</button>`;
+}
+
+function openCart() {
+  renderCart();
+  $('#drawer').classList.add('open'); $('#overlay').classList.add('open');
+  $('#drawer').setAttribute('aria-hidden', 'false');
+  document.body.classList.add('no-scroll');
+}
+function closeCart() {
+  $('#drawer').classList.remove('open'); $('#overlay').classList.remove('open');
+  $('#drawer').setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('no-scroll');
+}
+
+/* Маска телефона: +7 (999) 123-45-67 */
+function formatPhone(v) {
+  let d = v.replace(/\D/g, '');
+  if (!d) return '';
+  if (d[0] === '8') d = '7' + d.slice(1);
+  if (d[0] !== '7') d = '7' + d;
+  d = d.slice(0, 11);
+  let r = '+7';
+  if (d.length > 1) r += ' (' + d.slice(1, 4);
+  if (d.length >= 4) r += ')';
+  if (d.length > 4) r += ' ' + d.slice(4, 7);
+  if (d.length > 7) r += '-' + d.slice(7, 9);
+  if (d.length > 9) r += '-' + d.slice(9, 11);
+  return r;
+}
+
+/** Валидация формы заказа */
+function validateOrder(form) {
+  const rules = {
+    name: v => v.trim().length >= 2,
+    phone: v => v.replace(/\D/g, '').length === 11,
+    address: v => v.trim().length >= 5,
+  };
+  let ok = true, first = null;
+  for (const [name, test] of Object.entries(rules)) {
+    const input = form.elements[name], valid = test(input.value);
+    input.closest('.field').classList.toggle('error', !valid);
+    if (!valid) { ok = false; first ??= input; }
+  }
+  first?.focus();
+  return ok;
+}
+
+async function checkout() {
+  const form = $('#orderForm');
+  if (!validateOrder(form)) { toast('Заполните обязательные поля', true); return; }
+  const btn = $('#checkoutBtn'); btn.disabled = true; btn.textContent = 'Отправляем…';
+
+  const { subtotal, delivery, total } = cartTotals();
+  const order = {
+    id: (orders.reduce((m, o) => Math.max(m, o.id), 1000)) + 1,
+    date: new Date().toISOString(),
+    status: 'new',
+    customer: {
+      name: form.elements.name.value.trim(),
+      phone: form.elements.phone.value.trim(),
+      address: form.elements.address.value.trim(),
+      comment: form.elements.comment.value.trim(),
+    },
+    items: cart.map(i => { const p = findProduct(i.id); return { id: p.id, name: p.name, price: p.price, unit: p.unit, qty: i.qty }; }),
+    subtotal, delivery, total,
+  };
+  orders.unshift(order);
+  store.set(KEYS.orders, orders);
+  await sendToTelegram(order);
+
+  cart = []; saveCart(); closeCart();
+  $('#orderNo').textContent = `Заказ № ${order.id} · ${rub(total)}`;
+  $('#successModal').classList.add('open');
+}
+
+/** Отправка заказа в Telegram-бот (если настроен в CONFIG) */
+async function sendToTelegram(o) {
+  const { token, chatId } = CONFIG.telegramBot;
+  if (!token || !chatId) return;
+  const text = [
+    `🛒 Новый заказ №${o.id}`,
+    `👤 ${o.customer.name}`, `📞 ${o.customer.phone}`, `📍 ${o.customer.address}`,
+    o.customer.comment ? `💬 ${o.customer.comment}` : '',
+    '', ...o.items.map(i => `• ${i.name} — ${i.qty} × ${i.price} ₽`),
+    '', `Доставка: ${o.delivery ? o.delivery + ' ₽' : 'бесплатно'}`, `💰 Итого: ${o.total} ₽`,
+  ].filter(l => l !== null).join('\n');
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text }),
+    });
+  } catch (e) { console.warn('Telegram недоступен, заказ сохранён локально', e); }
+}
+
+/* =========================================================
+   АДМИН-ПАНЕЛЬ
+   ========================================================= */
+let adminTab = 'products';
+let editingId = null;     // id редактируемого товара
+let draftImage = '';      // base64 фото в форме
+let adminSearch = '';
+
+const STATUSES = { new:'Новый', work:'В работе', done:'Доставлен', cancel:'Отменён' };
+const isAuthed = () => sessionStorage.getItem(KEYS.auth) === '1';
+
+function renderAdmin() {
+  const root = $('#adminRoot');
+  if (!isAuthed()) {
+    root.innerHTML = `
+      <form class="login-box" id="loginForm">
+        <svg style="width:64px;height:64px;margin:0 auto"><use href="#i-star8"/></svg>
+        <h2 class="gold-text">Админ-панель</h2>
+        <p>Управление каталогом и заказами</p>
+        <div class="field"><label for="pwd">Пароль</label>
+          <input class="input" type="password" id="pwd" autocomplete="current-password" placeholder="••••••••">
+          <div class="err">Неверный пароль</div></div>
+        <button class="btn btn-gold btn-block" type="submit">Войти</button>
+        <a href="#home" class="admin-link" style="display:inline-block;margin-top:18px">← Вернуться на сайт</a>
+      </form>`;
+    setTimeout(() => $('#pwd')?.focus(), 50);
+    return;
+  }
+  const newCount = orders.filter(o => o.status === 'new').length;
+  root.innerHTML = `
+    <div class="admin-top">
+      <div><span class="eyebrow">Управление</span><h2>Панель <span class="gold-text">бутика</span></h2></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="#home" class="btn btn-outline btn-sm">Открыть сайт</a>
+        <button class="btn btn-danger btn-sm" data-act="logout">Выйти</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab ${adminTab === 'products' ? 'active' : ''}" data-tab="products">Товары · ${products.length}</button>
+      <button class="tab ${adminTab === 'orders' ? 'active' : ''}" data-tab="orders">Заказы${newCount ? `<span class="pill">${newCount}</span>` : ` · ${orders.length}`}</button>
+      <button class="tab ${adminTab === 'data' ? 'active' : ''}" data-tab="data">Данные</button>
+    </div>
+    <div id="adminContent"></div>`;
+  ({ products: renderAdminProducts, orders: renderAdminOrders, data: renderAdminData })[adminTab]();
+}
+
+/* --- Товары: форма + список --- */
+function renderAdminProducts() {
+  const p = editingId ? findProduct(editingId) : null;
+  const q = adminSearch.toLowerCase();
+  const list = products.filter(x => !q || x.name.toLowerCase().includes(q));
+  $('#adminContent').innerHTML = `
+    <div class="admin-grid">
+      <form class="panel sticky" id="productForm" novalidate>
+        <h3>${p ? 'Редактировать товар' : 'Новый товар'}</h3>
+        <div class="field">
+          <label>Фото товара</label>
+          <label class="upload" id="uploadBox">
+            ${draftImage ? `<img src="${draftImage}" alt="Превью">` :
+              `<div class="up-hint"><svg><use href="#i-upload"/></svg>Нажмите или перетащите фото<br><small>JPG / PNG / WEBP — сжимается автоматически</small></div>`}
+            <input type="file" accept="image/*" id="fileInput">
+          </label>
+          ${draftImage ? `<div class="up-actions"><button type="button" class="btn btn-outline btn-sm" data-act="change-photo">Заменить</button><button type="button" class="btn btn-danger btn-sm" data-act="remove-photo">Убрать фото</button></div>` : ''}
+        </div>
+        <div class="field"><label for="a-name">Название <b>*</b></label>
+          <input class="input" id="a-name" name="name" value="${esc(p?.name)}" placeholder="Например, Рибай говяжий">
+          <div class="err">Введите название</div></div>
+        <div class="field"><label for="a-desc">Описание</label>
+          <textarea class="input" id="a-desc" name="desc" rows="3" placeholder="Коротко о товаре">${esc(p?.desc)}</textarea></div>
+        <div class="row-2">
+          <div class="field"><label for="a-price">Цена, ₽ <b>*</b></label>
+            <input class="input" id="a-price" name="price" type="number" min="1" step="1" inputmode="numeric" value="${p?.price ?? ''}" placeholder="1290">
+            <div class="err">Укажите цену</div></div>
+          <div class="field"><label for="a-unit">За единицу</label>
+            <input class="input" id="a-unit" name="unit" list="units" value="${esc(p?.unit ?? 'кг')}">
+            <datalist id="units"><option value="кг"><option value="шт"><option value="л"><option value="0,5 кг"><option value="уп"></datalist></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="a-cat">Категория</label>
+            <select class="input" id="a-cat" name="cat">
+              ${Object.entries(CATEGORIES).map(([k, v]) => `<option value="${k}" ${p?.cat === k ? 'selected' : ''}>${v.name}</option>`).join('')}
+            </select></div>
+          <div class="field"><label for="a-badge">Метка</label>
+            <input class="input" id="a-badge" name="badge" value="${esc(p?.badge)}" placeholder="Хит, Премиум…"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:6px">
+          <button class="btn btn-gold" style="flex:1" type="submit">${p ? 'Сохранить' : 'Добавить товар'}</button>
+          ${p ? `<button type="button" class="btn btn-outline" data-act="cancel-edit">Отмена</button>` : ''}
+        </div>
+      </form>
+
+      <div class="panel">
+        <div class="list-head">
+          <h3 style="margin:0">Каталог</h3>
+          <input class="input" id="adminSearch" placeholder="Поиск по названию" value="${esc(adminSearch)}">
+        </div>
+        ${list.length ? list.map(x => `
+          <div class="prod-row ${x.id === editingId ? 'editing' : ''}">
+            <div class="thumb">${mediaHTML(x)}</div>
+            <div>
+              <h4>${esc(x.name)}</h4>
+              <div class="meta">${esc(CATEGORIES[x.cat]?.name)} · <b>${rub(x.price)}</b> / ${esc(x.unit)} ${x.badge ? '· ' + esc(x.badge) : ''}</div>
+            </div>
+            <div class="row-actions">
+              <button class="mini" data-edit="${x.id}" title="Редактировать" aria-label="Редактировать"><svg><use href="#i-edit"/></svg></button>
+              <button class="mini del" data-del="${x.id}" title="Удалить" aria-label="Удалить"><svg><use href="#i-trash"/></svg></button>
+            </div>
+          </div>`).join('') : '<p class="note">Ничего не найдено.</p>'}
+      </div>
+    </div>`;
+  initUpload();
+  const s = $('#adminSearch');
+  s.addEventListener('input', () => {
+    adminSearch = s.value; const pos = s.selectionStart;
+    renderAdminProducts(); const ns = $('#adminSearch'); ns.focus(); ns.setSelectionRange(pos, pos);
+  });
+}
+
+/** Загрузка фото: drag&drop + выбор файла, сжатие через canvas */
+function initUpload() {
+  const box = $('#uploadBox'), input = $('#fileInput');
+  input.addEventListener('change', () => input.files[0] && handleImage(input.files[0]));
+  ['dragenter', 'dragover'].forEach(e => box.addEventListener(e, ev => { ev.preventDefault(); box.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(e => box.addEventListener(e, ev => { ev.preventDefault(); box.classList.remove('drag'); }));
+  box.addEventListener('drop', ev => ev.dataTransfer.files[0] && handleImage(ev.dataTransfer.files[0]));
+}
+async function handleImage(file) {
+  if (!file.type.startsWith('image/')) return toast('Выберите файл изображения', true);
+  try {
+    const formState = readProductForm(); // сохраняем введённые данные
+    draftImage = await compressImage(file, 900, 0.82);
+    renderAdminProducts(); fillProductForm(formState);
+  } catch { toast('Не удалось прочитать изображение', true); }
+}
+function compressImage(file, maxSize, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const k = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function readProductForm() {
+  const f = $('#productForm'); if (!f) return {};
+  return Object.fromEntries(['name', 'desc', 'price', 'unit', 'cat', 'badge'].map(k => [k, f.elements[k].value]));
+}
+function fillProductForm(state) {
+  const f = $('#productForm');
+  Object.entries(state).forEach(([k, v]) => { if (f.elements[k]) f.elements[k].value = v; });
+}
+
+function saveProduct(form) {
+  const d = readProductForm();
+  const nameOk = d.name.trim().length > 0, price = Number(d.price), priceOk = price > 0;
+  form.elements.name.closest('.field').classList.toggle('error', !nameOk);
+  form.elements.price.closest('.field').classList.toggle('error', !priceOk);
+  if (!nameOk || !priceOk) return toast('Проверьте поля формы', true);
+
+  const data = { name: d.name.trim(), desc: d.desc.trim(), price: Math.round(price), unit: d.unit.trim() || 'шт',
+                 cat: d.cat, badge: d.badge.trim(), image: draftImage };
+  const backup = structuredClone(products);
+  if (editingId) Object.assign(findProduct(editingId), data);
+  else products.unshift({ id: uid(), ...data });
+
+  if (!store.set(KEYS.products, products)) { products = backup; return; } // не влезло в localStorage — откат
+  toast(editingId ? 'Товар обновлён' : 'Товар добавлен в каталог');
+  editingId = null; draftImage = '';
+  renderAdmin(); renderCatalog();
+}
+
+/* --- Заказы --- */
+function renderAdminOrders() {
+  if (!orders.length) { $('#adminContent').innerHTML = `<div class="panel"><p class="empty">Заказов пока нет</p></div>`; return; }
+  $('#adminContent').innerHTML = orders.map(o => `
+    <div class="order">
+      <div class="order-head">
+        <div><h4>Заказ № ${o.id}</h4><time>${new Date(o.date).toLocaleString('ru-RU')}</time></div>
+        <span class="status ${o.status}">${STATUSES[o.status]}</span>
+      </div>
+      <div class="order-grid">
+        <dl>
+          <dt>Покупатель</dt><dd>${esc(o.customer.name)}</dd>
+          <dt>Телефон</dt><dd><a href="tel:${esc(o.customer.phone.replace(/[^\d+]/g, ''))}" style="color:var(--gold-light)">${esc(o.customer.phone)}</a></dd>
+          <dt>Адрес</dt><dd>${esc(o.customer.address)}</dd>
+          ${o.customer.comment ? `<dt>Комментарий</dt><dd>${esc(o.customer.comment)}</dd>` : ''}
+        </dl>
+        <div>
+          <ul>${o.items.map(i => `<li><span>${esc(i.name)} × ${i.qty}</span><span>${rub(i.price * i.qty)}</span></li>`).join('')}
+            <li><span>Доставка</span><span>${o.delivery ? rub(o.delivery) : 'Бесплатно'}</span></li></ul>
+          <div class="o-total"><span>Итого</span><span>${rub(o.total)}</span></div>
+        </div>
+      </div>
+      <div class="order-foot">
+        <select class="input" data-status="${o.id}">
+          ${Object.entries(STATUSES).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`).join('')}
+        </select>
+        <button class="btn btn-danger btn-sm" data-del-order="${o.id}">Удалить</button>
+      </div>
+    </div>`).join('');
+}
+
+/* --- Данные: экспорт/импорт/сброс --- */
+function renderAdminData() {
+  let used = 0;
+  for (const k of Object.values(KEYS)) used += (localStorage.getItem(k) || '').length * 2;
+  const pct = Math.min(100, used / (5 * 1024 * 1024) * 100);
+  $('#adminContent').innerHTML = `
+    <div class="admin-grid">
+      <div class="panel">
+        <h3>Хранилище браузера</h3>
+        <p class="note">Занято ≈ ${(used / 1024 / 1024).toFixed(2)} МБ из ~5 МБ</p>
+        <div class="storage-bar"><i style="width:${pct}%"></i></div>
+        <p class="note">Данные хранятся только в этом браузере. Делайте резервную копию перед очисткой кэша или переносом на другое устройство.</p>
+      </div>
+      <div class="panel">
+        <h3>Резервная копия</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-gold btn-sm" data-act="export">Скачать JSON</button>
+          <label class="btn btn-outline btn-sm">Загрузить JSON<input type="file" accept="application/json" id="importInput" hidden></label>
+          <button class="btn btn-danger btn-sm" data-act="reset">Сбросить каталог к демо</button>
+        </div>
+        <p class="note">JSON содержит товары (с фото) и заказы. Сброс заменит каталог демонстрационными товарами — заказы останутся.</p>
+      </div>
+    </div>`;
+  $('#importInput').addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const data = JSON.parse(r.result);
+        if (!Array.isArray(data.products)) throw 0;
+        products = data.products; orders = Array.isArray(data.orders) ? data.orders : orders;
+        store.set(KEYS.products, products); store.set(KEYS.orders, orders);
+        toast('Данные импортированы'); renderAdmin(); renderCatalog();
+      } catch { toast('Неверный формат файла', true); }
+    };
+    r.readAsText(file);
+  });
+}
+
+/* =========================================================
+   РОУТИНГ: #admin — админка, остальное — сайт
+   ========================================================= */
+function route() {
+  const admin = location.hash.startsWith('#admin');
+  const was = document.body.classList.contains('is-admin');
+  document.body.classList.toggle('is-admin', admin);
+  $('#toSiteBtn').style.display = admin ? '' : 'none';
+  if (admin) { closeCart(); renderAdmin(); window.scrollTo(0, 0); }
+  else if (was) { renderCatalog(); requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView()); }
+}
+
+/* =========================================================
+   ОБРАБОТЧИКИ СОБЫТИЙ (делегирование)
+   ========================================================= */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button, a, [data-filter]');
+  if (!t) return;
+  const ds = t.dataset;
+
+  if (ds.filter) { activeFilter = ds.filter; renderCatalog(); return; }
+  if (ds.add) {
+    addToCart(ds.add);
+    t.classList.add('added'); t.textContent = '✓ Добавлено';
+    setTimeout(() => { t.classList.remove('added'); t.textContent = 'В корзину'; }, 1400);
+    return;
+  }
+  if (ds.qty) return changeQty(ds.qty, +ds.d);
+  if (ds.remove) return removeFromCart(ds.remove);
+  if ('closeCart' in ds) return closeCart();
+  if ('closeMenu' in ds) { $('#mobileNav').classList.remove('open'); document.body.classList.remove('no-scroll'); return; }
+  if (t.id === 'checkoutBtn') return checkout();
+
+  // Админ
+  if (ds.tab) { adminTab = ds.tab; renderAdmin(); return; }
+  if (ds.edit) { editingId = ds.edit; draftImage = findProduct(ds.edit).image || ''; renderAdminProducts(); window.innerWidth < 1025 && $('#productForm').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (ds.del) {
+    const p = findProduct(ds.del);
+    if (await ask(`Удалить «${p.name}» из каталога?`)) {
+      products = products.filter(x => x.id !== ds.del);
+      if (editingId === ds.del) { editingId = null; draftImage = ''; }
+      store.set(KEYS.products, products); saveCart(); toast('Товар удалён'); renderAdmin(); renderCatalog();
+    }
+    return;
+  }
+  if (ds.delOrder) {
+    if (await ask(`Удалить заказ № ${ds.delOrder}?`)) {
+      orders = orders.filter(o => o.id !== +ds.delOrder); store.set(KEYS.orders, orders); renderAdmin();
+    }
+    return;
+  }
+  switch (ds.act) {
+    case 'logout': sessionStorage.removeItem(KEYS.auth); editingId = null; draftImage = ''; renderAdmin(); break;
+    case 'cancel-edit': editingId = null; draftImage = ''; renderAdminProducts(); break;
+    case 'remove-photo': { const s = readProductForm(); draftImage = ''; renderAdminProducts(); fillProductForm(s); break; }
+    case 'change-photo': $('#fileInput').click(); break;
+    case 'export': {
+      const blob = new Blob([JSON.stringify({ products, orders }, null, 2)], { type: 'application/json' });
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `halal-backup-${new Date().toISOString().slice(0, 10)}.json` });
+      a.click(); URL.revokeObjectURL(a.href); break;
+    }
+    case 'reset':
+      if (await ask('Заменить каталог демо-товарами? Ваши товары будут удалены.')) {
+        products = structuredClone(DEFAULT_PRODUCTS); store.set(KEYS.products, products); saveCart();
+        toast('Каталог сброшен'); renderAdmin(); renderCatalog();
+      }
+      break;
+  }
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'loginForm') {
+    const pwd = $('#pwd');
+    if (pwd.value === CONFIG.adminPassword) { sessionStorage.setItem(KEYS.auth, '1'); toast('Добро пожаловать!'); renderAdmin(); }
+    else { pwd.closest('.field').classList.add('error'); pwd.select(); }
+  }
+  if (e.target.id === 'productForm') saveProduct(e.target);
+});
+
+document.addEventListener('input', e => {
+  if (e.target.name === 'phone') e.target.value = formatPhone(e.target.value);
+  e.target.closest('.field.error')?.classList.remove('error');
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.status) {
+    const o = orders.find(x => x.id === +e.target.dataset.status);
+    o.status = e.target.value; store.set(KEYS.orders, orders); renderAdmin(); toast('Статус обновлён');
+  }
+});
+
+$('#cartBtn').addEventListener('click', openCart);
+$('#footerCart').addEventListener('click', e => { e.preventDefault(); openCart(); });
+$('#closeCart').addEventListener('click', closeCart);
+$('#overlay').addEventListener('click', closeCart);
+$('#burger').addEventListener('click', () => { $('#mobileNav').classList.add('open'); document.body.classList.add('no-scroll'); });
+$('#successClose').addEventListener('click', () => $('#successModal').classList.remove('open'));
+$('#successModal').addEventListener('click', e => { if (e.target.id === 'successModal') e.target.classList.remove('open'); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  closeCart(); $('#successModal').classList.remove('open'); $('#confirmNo').click();
+  $('#mobileNav').classList.remove('open'); document.body.classList.remove('no-scroll');
+});
+window.addEventListener('hashchange', route);
+
+/* Шапка при прокрутке + подсветка активного пункта меню */
+const sections = ['home', 'catalog', 'about', 'contacts'].map(id => document.getElementById(id));
+window.addEventListener('scroll', () => {
+  $('#header').classList.toggle('scrolled', scrollY > 30);
+  if (document.body.classList.contains('is-admin')) return;
+  let current = 'home';
+  sections.forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) current = s.id; });
+  if (innerHeight + scrollY >= document.body.scrollHeight - 4) current = 'contacts';
+  $$('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+}, { passive: true });
+
+/* Плавное появление элементов */
+const io = 'IntersectionObserver' in window
+  ? new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); } }), { threshold: .12 })
+  : null;
+function observeReveal() { $$('.reveal:not(.visible)').forEach(el => io ? io.observe(el) : el.classList.add('visible')); }
+
+/* Синхронизация между вкладками (например, админка и сайт открыты одновременно) */
+window.addEventListener('storage', e => {
+  if (e.key === KEYS.products) { products = store.get(KEYS.products, []); renderCatalog(); }
+  if (e.key === KEYS.cart) { cart = store.get(KEYS.cart, []); updateCartCount(); }
+  if (e.key === KEYS.orders) { orders = store.get(KEYS.orders, []); if (document.body.classList.contains('is-admin')) renderAdmin(); }
+});
+
+/* =========================================================
+   ЗАПУСК
+   ========================================================= */
+applyConfig();
+renderCatalog();
+updateCartCount();
+observeReveal();
+route();
+</script>
+</body>
+</html>
